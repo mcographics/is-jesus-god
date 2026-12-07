@@ -6,15 +6,12 @@ import { scriptureSources, getSourceById, type ScriptureSource } from './data/so
 import { topics } from './data/topics'
 import ConversationPage from './pages/ConversationPage'
 import { ChurchHistoryPage, StudyNavigation, WelcomePage } from './pages/StudyHome'
+import { CreditsPage, PrivacyPage, SiteFooter, SupportPage, TermsPage } from './pages/SiteInformation'
 import OriginalTexts from './pages/OriginalTexts'
 import ReaderPage from './pages/ReaderPage'
 import strongDictionariesUrl from './data/strong-dictionaries.json?url'
 import { searchStudyLexicon, studyData, type StudyLexiconEntry } from './lib/study'
 import LandingArtwork from './pages/LandingArtwork'
-
-function SiteFooter() {
-  return <footer className="research-site-footer"><span>Is Jesus God?</span><Link to="/sources">Sources and editions</Link></footer>
-}
 
 function StudyWorkspace({ children }: { children: ReactNode }) {
   const section = useLocation().pathname.split('/')[1]
@@ -251,12 +248,16 @@ export default function App() {
   const legacyQuestionLink = location.pathname === '/' && new URLSearchParams(location.search).has('q')
   if (location.pathname === '/' && !legacyQuestionLink) return <LandingPage />
 
-  if (location.pathname === '/ask') return <div className="research conversation-shell"><StudyNavigation /><ConversationPage /></div>
+  if (location.pathname === '/ask') return <div className="research conversation-shell"><StudyNavigation /><ConversationPage /><SiteFooter /></div>
 
   return <StudyWorkspace><Routes>
     <Route path="/" element={<Navigate to={`/ask${location.search}`} replace />} />
     <Route path="/welcome" element={<WelcomePage />} />
     <Route path="/history" element={<ChurchHistoryPage />} />
+    <Route path="/credits" element={<CreditsPage />} />
+    <Route path="/terms" element={<TermsPage />} />
+    <Route path="/privacy" element={<PrivacyPage />} />
+    <Route path="/support" element={<SupportPage />} />
     <Route path="/topics" element={<TopicsPage />} />
     <Route path="/topics/:slug" element={<TopicDetailPage />} />
     <Route path="/sources" element={<SourcesPage />} />
