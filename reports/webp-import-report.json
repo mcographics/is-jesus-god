@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "sourcePage": "https://ebible.org/find/details.php?id=engwebp",
+  "sourceArchive": "https://ebible.org/Scriptures/engwebp_usfm.zip",
+  "sourceVersion": "2020 stable text edition; source files dated 2026-11-24",
+  "books": 66,
+  "chapters": 1189,
+  "verses": 31103,
+  "missingExistingReaderReferences": [],
+  "omittedVerses": [
+    {
+      "reference": "Luke 17:36",
+      "notes": [
+        "Some Greek manuscripts add: “Two will be in the field: the one taken, and the other left.”"
+      ]
+    },
+    {
+      "reference": "Acts 8:37",
+      "notes": [
+        "TR adds Philip said, “If you believe with all your heart, you may.” He answered, “I believe that Jesus Christ is the Son of God.”"
+      ]
+    },
+    {
+      "reference": "Acts 15:34",
+      "notes": [
+        "Some manuscripts add: But it seemed good to Silas to stay there."
+      ]
+    },
+    {
+      "reference": "Acts 24:7",
+      "notes": [
+        "TR adds “but the commanding officer, Lysias, came by and with great violence took him out of our hands,”"
+      ]
+    },
+    {
+      "reference": "Romans 16:25",
+      "notes": [
+        "TR places Romans 14:24-26 at the end of Romans instead of at the end of chapter 14, and numbers these verses 16:25-27."
+      ]
+    }
+  ],
+  "verseLabelsWithSubdivisions": 0
+}

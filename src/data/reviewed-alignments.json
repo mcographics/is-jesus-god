@@ -1,0 +1,118 @@
+{
+  "deuteronomy-6-4": {
+    "groups": [
+      {
+        "id": "deut6-hear",
+        "english": [{ "text": "Hear", "occurrence": 1 }],
+        "tokenIds": ["bhsa-v3-97014"],
+        "reviewNote": "WEBP's imperative phrase is linked explicitly to the supplied BHSA imperative token."
+      },
+      {
+        "id": "deut6-israel",
+        "english": [{ "text": "Israel", "occurrence": 1 }],
+        "tokenIds": ["bhsa-v3-97015"],
+        "reviewNote": "Explicit pilot link; the punctuation remains part of the unchanged WEBP sentence."
+      },
+      {
+        "id": "deut6-yahweh-1",
+        "english": [{ "text": "The LORD", "occurrence": 1 }],
+        "tokenIds": ["bhsa-v3-97016"],
+        "reviewNote": "WEBP's LORD rendering is linked to the exact BHSA divine-name token."
+      },
+      {
+        "id": "deut6-our-god",
+        "english": [{ "text": "our God", "occurrence": 1 }],
+        "tokenIds": ["bhsa-v3-97017"],
+        "reviewNote": "A two-word English span aligns to one Hebrew suffixed form; the English copula 'is' has no direct Hebrew token and is left unlinked."
+      },
+      {
+        "id": "deut6-yahweh-2",
+        "english": [{ "text": "The LORD", "occurrence": 2 }],
+        "tokenIds": ["bhsa-v3-97018"],
+        "reviewNote": "Explicit second occurrence; BHSA preserves the source's paseq after this divine-name token."
+      },
+      {
+        "id": "deut6-one",
+        "english": [{ "text": "one", "occurrence": 1 }],
+        "tokenIds": ["bhsa-v3-97019"],
+        "reviewNote": "Explicit pilot link to the final BHSA token."
+      }
+    ]
+  },
+  "john-1-1": {
+    "groups": [
+      {
+        "id": "john1-in-the-beginning",
+        "english": [{ "text": "In the beginning", "occurrence": 1 }],
+        "tokenIds": ["n1904-v1.0.0-49033", "n1904-v1.0.0-49034"],
+        "reviewNote": "One English phrase maps explicitly to two Greek tokens."
+      },
+      {
+        "id": "john1-was-1",
+        "english": [{ "text": "was", "occurrence": 1 }],
+        "tokenIds": ["n1904-v1.0.0-49035"],
+        "reviewNote": "Explicit first occurrence, tied to N1904 slot 49035."
+      },
+      {
+        "id": "john1-word-1",
+        "english": [{ "text": "the Word", "occurrence": 1 }],
+        "tokenIds": ["n1904-v1.0.0-49036", "n1904-v1.0.0-49037"],
+        "reviewNote": "English phrase maps to the Greek article and noun as a group."
+      },
+      {
+        "id": "john1-and-1",
+        "english": [{ "text": "and", "occurrence": 1 }],
+        "tokenIds": ["n1904-v1.0.0-49038"],
+        "reviewNote": "Explicit first occurrence, tied to N1904 slot 49038."
+      },
+      {
+        "id": "john1-word-2",
+        "english": [{ "text": "the Word", "occurrence": 2 }],
+        "tokenIds": ["n1904-v1.0.0-49039", "n1904-v1.0.0-49040"],
+        "reviewNote": "Explicit second occurrence, tied to the following Greek article and noun."
+      },
+      {
+        "id": "john1-was-2",
+        "english": [{ "text": "was", "occurrence": 2 }],
+        "tokenIds": ["n1904-v1.0.0-49041"],
+        "reviewNote": "Explicit second occurrence, tied to N1904 slot 49041."
+      },
+      {
+        "id": "john1-with",
+        "english": [{ "text": "with", "occurrence": 1 }],
+        "tokenIds": ["n1904-v1.0.0-49042"],
+        "reviewNote": "Explicit pilot link to the supplied Greek preposition."
+      },
+      {
+        "id": "john1-god-1",
+        "english": [{ "text": "God", "occurrence": 1 }],
+        "tokenIds": ["n1904-v1.0.0-49043", "n1904-v1.0.0-49044"],
+        "reviewNote": "One English word aligns to the Greek article and noun as a group."
+      },
+      {
+        "id": "john1-and-2",
+        "english": [{ "text": "and", "occurrence": 2 }],
+        "tokenIds": ["n1904-v1.0.0-49045"],
+        "reviewNote": "Explicit second occurrence, tied to N1904 slot 49045."
+      },
+      {
+        "id": "john1-god-2",
+        "english": [{ "text": "God", "occurrence": 2 }],
+        "tokenIds": ["n1904-v1.0.0-49046"],
+        "reviewNote": "Explicit second occurrence, tied to the anarthrous nominative noun in the supplied N1904 text."
+      },
+      {
+        "id": "john1-was-3",
+        "english": [{ "text": "was", "occurrence": 3 }],
+        "tokenIds": ["n1904-v1.0.0-49047"],
+        "reviewNote": "Explicit third occurrence, tied to N1904 slot 49047."
+      },
+      {
+        "id": "john1-word-3",
+        "english": [{ "text": "the Word", "occurrence": 3 }],
+        "tokenIds": ["n1904-v1.0.0-49048", "n1904-v1.0.0-49049"],
+        "reviewNote": "Explicit third occurrence, tied to the final Greek article and noun."
+      }
+    ]
+  }
+}

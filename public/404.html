@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Is Jesus God?</title>
+    <script>
+      const projectBase = '/is-jesus-god/'
+      const route = window.location.pathname + window.location.search + window.location.hash
+      const redirect = new URL(projectBase, window.location.origin)
+      redirect.searchParams.set('__gh_pages_route', route)
+      window.location.replace(redirect.href)
+    </script>
+  </head>
+  <body></body>
+</html>

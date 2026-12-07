@@ -1,0 +1,120 @@
+{
+  "status": "PASS WITH WARNINGS",
+  "checkedReferences": [
+    "Deuteronomy 6:4",
+    "John 1:1"
+  ],
+  "passageTokenCounts": {
+    "Deuteronomy 6:4": 6,
+    "John 1:1": 17
+  },
+  "alignmentGroupCounts": {
+    "Deuteronomy 6:4": 6,
+    "John 1:1": 12
+  },
+  "unalignedEnglishRanges": {
+    "Deuteronomy 6:4": [
+      {
+        "start": 4,
+        "end": 6,
+        "text": ", "
+      },
+      {
+        "start": 12,
+        "end": 14,
+        "text": ": "
+      },
+      {
+        "start": 22,
+        "end": 26,
+        "text": " is "
+      },
+      {
+        "start": 33,
+        "end": 35,
+        "text": ". "
+      },
+      {
+        "start": 43,
+        "end": 47,
+        "text": " is "
+      },
+      {
+        "start": 50,
+        "end": 51,
+        "text": "."
+      }
+    ],
+    "John 1:1": [
+      {
+        "start": 29,
+        "end": 31,
+        "text": ", "
+      },
+      {
+        "start": 56,
+        "end": 58,
+        "text": ", "
+      },
+      {
+        "start": 78,
+        "end": 79,
+        "text": "."
+      }
+    ]
+  },
+  "missingVerses": [],
+  "ambiguousMappings": [
+    {
+      "reference": "Deuteronomy 6:4",
+      "tokenId": "bhsa-v3-97014",
+      "candidates": [
+        "H8085",
+        "H8086",
+        "H8087",
+        "H8088",
+        "H8089",
+        "H8090",
+        "H8091"
+      ],
+      "detail": "Hebrew lemma matches 7 Strong entries; no number attached"
+    },
+    {
+      "reference": "Deuteronomy 6:4",
+      "tokenId": "bhsa-v3-97015",
+      "candidates": [
+        "H3478",
+        "H3479"
+      ],
+      "detail": "Hebrew lemma matches 2 Strong entries; no number attached"
+    },
+    {
+      "reference": "Deuteronomy 6:4",
+      "tokenId": "bhsa-v3-97016",
+      "candidates": [
+        "H3068",
+        "H3069"
+      ],
+      "detail": "Hebrew lemma matches 2 Strong entries; no number attached"
+    },
+    {
+      "reference": "Deuteronomy 6:4",
+      "tokenId": "bhsa-v3-97018",
+      "candidates": [
+        "H3068",
+        "H3069"
+      ],
+      "detail": "Hebrew lemma matches 2 Strong entries; no number attached"
+    },
+    {
+      "reference": "Deuteronomy 6:4",
+      "tokenId": "bhsa-v3-97019",
+      "candidates": [
+        "H258",
+        "H259"
+      ],
+      "detail": "Hebrew lemma matches 2 Strong entries; no number attached"
+    }
+  ],
+  "invalidTags": []
+}

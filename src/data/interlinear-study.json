@@ -1,0 +1,1280 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "webp",
+      "work": "The Holy Bible",
+      "location": "Multiple references",
+      "edition": "World English Bible, Protestant edition (WEBP)",
+      "language": "English",
+      "version": "WEBP; the Phase One record does not pin a dated file release",
+      "format": "HTML / existing curated verse records",
+      "coverage": "Protestant canon; only the selected existing records are used by the reader",
+      "provenance": "https://ebible.org/engwebp/",
+      "license": "Public domain, as stated by eBible",
+      "redistribution": "Cleared for this local reader subset; retain the eBible provenance link"
+    },
+    {
+      "id": "bhsa-v3",
+      "work": "Biblia Hebraica Stuttgartensia Amstelodamensis (BHSA)",
+      "location": "Deuteronomy 6:4; Text-Fabric slot nodes 97014-97019",
+      "edition": "BHSA Text-Fabric version 3 (written 2017-10-10)",
+      "language": "Hebrew (pilot passage)",
+      "version": "3",
+      "format": "Text-Fabric node features and oslots edges",
+      "coverage": "Hebrew Bible dataset; the BHSA also includes Aramaic material, which is not part of this pilot",
+      "provenance": "https://github.com/ETCBC/bhsa",
+      "license": "CC BY-NC 4.0 for the dataset; the text is based on BHS © 1977 and 1997 Deutsche Bibelgesellschaft",
+      "redistribution": "Included under the non-commercial dataset license with DOI attribution; commercial reuse is not cleared",
+      "attribution": "ETCBC BHSA, DOI 10.17026/dans-z6y-skyh"
+    },
+    {
+      "id": "n1904-v1.0.0",
+      "work": "Greek New Testament",
+      "location": "John 1:1; Text-Fabric slot nodes 49033-49049",
+      "edition": "Nestle 1904, seventh edition (1913 reprint)",
+      "language": "Koine Greek",
+      "version": "Text-Fabric 1.0.0, published 2024-07-27",
+      "format": "Text-Fabric node features and reference feature",
+      "coverage": "New Testament",
+      "provenance": "https://github.com/CenterBLC/N1904",
+      "license": "MIT for the supplied N1904 dataset package",
+      "redistribution": "Included with CBLC attribution and DOI; original source and conversion provenance are recorded in the dataset",
+      "attribution": "Center of Biblical Languages and Computing (CBLC), DOI 10.5281/zenodo.13117911"
+    },
+    {
+      "id": "strong-hebrew-osis",
+      "work": "Strong's Hebrew Dictionary",
+      "location": "Selected Strong entries linked to Deuteronomy 6:4 tokens",
+      "edition": "Strong's Exhaustive Concordance Hebrew dictionary (1894 text; OSIS XML revision metadata through 2010-05-24)",
+      "language": "English with Hebrew lemmas and transliteration",
+      "version": "OSIS XML; source file header revision 2010-05-24",
+      "format": "OSIS XML",
+      "coverage": "Strong-numbered Hebrew entries; the file also carries material from other works",
+      "provenance": "https://github.com/openscriptures/strongs/blob/master/hebrew/StrongHebrewG.xml",
+      "license": "The Strong dictionary work is marked Public Domain in the source file; the same XML also includes TWOT/BDB and KJV-related fields",
+      "redistribution": "Only Strong entry lemma/transliteration and explanation/exegesis fields are imported; numbered BDB/TWOT outlines and KJV renderings are excluded"
+    },
+    {
+      "id": "strong-greek-xml-1.4",
+      "work": "Strong's Greek Dictionary",
+      "location": "Selected Strong entries linked to John 1:1 tokens",
+      "edition": "Strong's Exhaustive Concordance Greek dictionary (1890 text), XML version 1.4",
+      "language": "English with Greek lemmas and transliteration",
+      "version": "XML 1.4 (2007-09-14 source release)",
+      "format": "XML dictionary entries",
+      "coverage": "Greek New Testament Strong-numbered entries",
+      "provenance": "https://github.com/openscriptures/strongs/tree/master/greek/StrongsGreekDictionaryXML_1.4",
+      "license": "Public domain, stated in the supplied XML prologue",
+      "redistribution": "Strong definition/derivation and Greek lemma/transliteration fields are imported; KJV rendering fields are excluded"
+    },
+    {
+      "id": "reviewed-alignments-v1",
+      "work": "Is Jesus God? pilot alignment records",
+      "location": "Deuteronomy 6:4 and John 1:1",
+      "edition": "WEBP to BHSA v3 / N1904 v1.0.0",
+      "language": "English ↔ Hebrew / Greek",
+      "version": "1",
+      "format": "Explicit JSON many-to-many span groups",
+      "coverage": "Only the two named pilot verses; no whole-Bible alignment is claimed",
+      "provenance": "src/data/reviewed-alignments.json",
+      "license": "Project-authored alignment metadata; the source texts retain their own licenses",
+      "redistribution": "Included as project curation, with source edition IDs kept distinct"
+    }
+  ],
+  "passages": [
+    {
+      "id": "deuteronomy-6-4",
+      "reference": "Deuteronomy 6:4",
+      "language": "Hebrew",
+      "direction": "rtl",
+      "sourceRecordId": "bhsa-v3",
+      "edition": "BHSA Text-Fabric version 3",
+      "sourceNodeId": 1435054,
+      "tokens": [
+        {
+          "id": "bhsa-v3-97014",
+          "sourceNodeId": 97014,
+          "form": "שְׁמַ֖ע",
+          "lemma": "שׁמע",
+          "normalizedSearch": "שמע",
+          "lemmaSearch": "שמע",
+          "strongNumber": null,
+          "strongCandidates": [
+            "H8085",
+            "H8086",
+            "H8087",
+            "H8088",
+            "H8089",
+            "H8090",
+            "H8091"
+          ],
+          "transliteration": null,
+          "morphology": {
+            "partOfSpeech": "verb",
+            "gender": "masculine",
+            "number": "singular",
+            "person": "second_person",
+            "stem": "qal",
+            "tense": "imperative"
+          },
+          "dictionaryEntryId": null
+        },
+        {
+          "id": "bhsa-v3-97015",
+          "sourceNodeId": 97015,
+          "form": "יִשְׂרָאֵ֑ל",
+          "lemma": "ישׂראל",
+          "normalizedSearch": "ישראל",
+          "lemmaSearch": "ישראל",
+          "strongNumber": null,
+          "strongCandidates": [
+            "H3478",
+            "H3479"
+          ],
+          "transliteration": null,
+          "morphology": {
+            "partOfSpeech": "noun",
+            "number": "singular",
+            "state": "absolute"
+          },
+          "dictionaryEntryId": null
+        },
+        {
+          "id": "bhsa-v3-97016",
+          "sourceNodeId": 97016,
+          "form": "יְהוָ֥ה",
+          "lemma": "יהוה",
+          "normalizedSearch": "יהוה",
+          "lemmaSearch": "יהוה",
+          "strongNumber": null,
+          "strongCandidates": [
+            "H3068",
+            "H3069"
+          ],
+          "transliteration": null,
+          "morphology": {
+            "partOfSpeech": "noun",
+            "gender": "masculine",
+            "number": "singular",
+            "state": "absolute"
+          },
+          "dictionaryEntryId": null
+        },
+        {
+          "id": "bhsa-v3-97017",
+          "sourceNodeId": 97017,
+          "form": "אֱלֹהֵ֖ינוּ",
+          "lemma": "אלהימ",
+          "normalizedSearch": "אלהינו",
+          "lemmaSearch": "אלהימ",
+          "strongNumber": "H430",
+          "strongCandidates": [],
+          "transliteration": "ʼĕlôhîym",
+          "morphology": {
+            "partOfSpeech": "noun",
+            "gender": "masculine",
+            "number": "plural",
+            "state": "construct"
+          },
+          "dictionaryEntryId": "H430"
+        },
+        {
+          "id": "bhsa-v3-97018",
+          "sourceNodeId": 97018,
+          "form": "יְהוָ֥ה׀",
+          "lemma": "יהוה",
+          "normalizedSearch": "יהוה׀",
+          "lemmaSearch": "יהוה",
+          "strongNumber": null,
+          "strongCandidates": [
+            "H3068",
+            "H3069"
+          ],
+          "transliteration": null,
+          "morphology": {
+            "partOfSpeech": "noun",
+            "gender": "masculine",
+            "number": "singular",
+            "state": "absolute"
+          },
+          "dictionaryEntryId": null
+        },
+        {
+          "id": "bhsa-v3-97019",
+          "sourceNodeId": 97019,
+          "form": "אֶחָֽד",
+          "lemma": "אחד",
+          "normalizedSearch": "אחד",
+          "lemmaSearch": "אחד",
+          "strongNumber": null,
+          "strongCandidates": [
+            "H258",
+            "H259"
+          ],
+          "transliteration": null,
+          "morphology": {
+            "partOfSpeech": "noun",
+            "number": "singular",
+            "state": "absolute"
+          },
+          "dictionaryEntryId": null
+        }
+      ],
+      "exactText": "שְׁמַ֖ע יִשְׂרָאֵ֑ל יְהוָ֥ה אֱלֹהֵ֖ינוּ יְהוָ֥ה׀ אֶחָֽד",
+      "englishSourceId": "deuteronomy-6-4",
+      "englishTextIntegrityCheck": "matches-exact-phase-one-source",
+      "alignmentGroups": [
+        {
+          "id": "deut6-hear",
+          "english": [
+            {
+              "start": 0,
+              "end": 4,
+              "text": "Hear"
+            }
+          ],
+          "tokenIds": [
+            "bhsa-v3-97014"
+          ],
+          "reviewNote": "WEBP's imperative phrase is linked explicitly to the supplied BHSA imperative token.",
+          "reviewStatus": "reviewed"
+        },
+        {
+          "id": "deut6-israel",
+          "english": [
+            {
+              "start": 6,
+              "end": 12,
+              "text": "Israel"
+            }
+          ],
+          "tokenIds": [
+            "bhsa-v3-97015"
+          ],
+          "reviewNote": "Explicit pilot link; the punctuation remains part of the unchanged WEBP sentence.",
+          "reviewStatus": "reviewed"
+        },
+        {
+          "id": "deut6-yahweh-1",
+          "english": [
+            {
+              "start": 14,
+              "end": 22,
+              "text": "The LORD"
+            }
+          ],
+          "tokenIds": [
+            "bhsa-v3-97016"
+          ],
+          "reviewNote": "WEBP's LORD rendering is linked to the exact BHSA divine-name token.",
+          "reviewStatus": "reviewed"
+        },
+        {
+          "id": "deut6-our-god",
+          "english": [
+            {
+              "start": 26,
+              "end": 33,
+              "text": "our God"
+            }
+          ],
+          "tokenIds": [
+            "bhsa-v3-97017"
+          ],
+          "reviewNote": "A two-word English span aligns to one Hebrew suffixed form; the English copula 'is' has no direct Hebrew token and is left unlinked.",
+          "reviewStatus": "reviewed"
+        },
+        {
+          "id": "deut6-yahweh-2",
+          "english": [
+            {
+              "start": 35,
+              "end": 43,
+              "text": "The LORD"
+            }
+          ],
+          "tokenIds": [
+            "bhsa-v3-97018"
+          ],
+          "reviewNote": "Explicit second occurrence; BHSA preserves the source's paseq after this divine-name token.",
+          "reviewStatus": "reviewed"
+        },
+        {
+          "id": "deut6-one",
+          "english": [
+            {
+              "start": 47,
+              "end": 50,
+              "text": "one"
+            }
+          ],
+          "tokenIds": [
+            "bhsa-v3-97019"
+          ],
+          "reviewNote": "Explicit pilot link to the final BHSA token.",
+          "reviewStatus": "reviewed"
+        }
+      ],
+      "unalignedEnglishText": [
+        {
+          "start": 4,
+          "end": 6,
+          "text": ", "
+        },
+        {
+          "start": 12,
+          "end": 14,
+          "text": ": "
+        },
+        {
+          "start": 22,
+          "end": 26,
+          "text": " is "
+        },
+        {
+          "start": 33,
+          "end": 35,
+          "text": ". "
+        },
+        {
+          "start": 43,
+          "end": 47,
+          "text": " is "
+        },
+        {
+          "start": 50,
+          "end": 51,
+          "text": "."
+        }
+      ]
+    },
+    {
+      "id": "john-1-1",
+      "reference": "John 1:1",
+      "language": "Greek",
+      "direction": "ltr",
+      "sourceRecordId": "n1904-v1.0.0",
+      "edition": "Nestle 1904, seventh edition (1913 reprint), Text-Fabric 1.0.0",
+      "tokens": [
+        {
+          "id": "n1904-v1.0.0-49033",
+          "sourceNodeId": 49033,
+          "form": "Ἐν",
+          "lemma": "ἐν",
+          "normalizedSearch": "εν",
+          "lemmaSearch": "εν",
+          "strongNumber": "G1722",
+          "transliteration": "en",
+          "morphology": {
+            "partOfSpeech": "prep"
+          },
+          "dictionaryEntryId": "G1722"
+        },
+        {
+          "id": "n1904-v1.0.0-49034",
+          "sourceNodeId": 49034,
+          "form": "ἀρχῇ",
+          "lemma": "ἀρχή",
+          "normalizedSearch": "αρχηι",
+          "lemmaSearch": "αρχη",
+          "strongNumber": "G746",
+          "transliteration": "archḗ",
+          "morphology": {
+            "partOfSpeech": "subs",
+            "case": "dative",
+            "gender": "feminine",
+            "number": "singular"
+          },
+          "dictionaryEntryId": "G746"
+        },
+        {
+          "id": "n1904-v1.0.0-49035",
+          "sourceNodeId": 49035,
+          "form": "ἦν",
+          "lemma": "εἰμί",
+          "normalizedSearch": "ην",
+          "lemmaSearch": "ειμι",
+          "strongNumber": "G1510",
+          "transliteration": "eimí",
+          "morphology": {
+            "partOfSpeech": "verb",
+            "number": "singular",
+            "person": "p3",
+            "tense": "imperfect",
+            "voice": "active",
+            "mood": "indicative"
+          },
+          "dictionaryEntryId": "G1510"
+        },
+        {
+          "id": "n1904-v1.0.0-49036",
+          "sourceNodeId": 49036,
+          "form": "ὁ",
+          "lemma": "ὁ",
+          "normalizedSearch": "ο",
+          "lemmaSearch": "ο",
+          "strongNumber": "G3588",
+          "transliteration": "ho",
+          "morphology": {
+            "partOfSpeech": "art",
+            "case": "nominative",
+            "gender": "masculine",
+            "number": "singular"
+          },
+          "dictionaryEntryId": "G3588"
+        },
+        {
+          "id": "n1904-v1.0.0-49037",
+          "sourceNodeId": 49037,
+          "form": "Λόγος,",
+          "lemma": "λόγος",
+          "normalizedSearch": "λογοσ,",
+          "lemmaSearch": "λογοσ",
+          "strongNumber": "G3056",
+          "transliteration": "lógos",
+          "morphology": {
+            "partOfSpeech": "subs",
+            "case": "nominative",
+            "gender": "masculine",
+            "number": "singular"
+          },
+          "dictionaryEntryId": "G3056"
+        },
+        {
+          "id": "n1904-v1.0.0-49038",
+          "sourceNodeId": 49038,
+          "form": "καὶ",
+          "lemma": "καί",
+          "normalizedSearch": "και",
+          "lemmaSearch": "και",
+          "strongNumber": "G2532",
+          "transliteration": "kaí",
+          "morphology": {
+            "partOfSpeech": "conj"
+          },
+          "dictionaryEntryId": "G2532"
+        },
+        {
+          "id": "n1904-v1.0.0-49039",
+          "sourceNodeId": 49039,
+          "form": "ὁ",
+          "lemma": "ὁ",
+          "normalizedSearch": "ο",
+          "lemmaSearch": "ο",
+          "strongNumber": "G3588",
+          "transliteration": "ho",
+          "morphology": {
+            "partOfSpeech": "art",
+            "case": "nominative",
+            "gender": "masculine",
+            "number": "singular"
+          },
+          "dictionaryEntryId": "G3588"
+        },
+        {
+          "id": "n1904-v1.0.0-49040",
+          "sourceNodeId": 49040,
+          "form": "Λόγος",
+          "lemma": "λόγος",
+          "normalizedSearch": "λογοσ",
+          "lemmaSearch": "λογοσ",
+          "strongNumber": "G3056",
+          "transliteration": "lógos",
+          "morphology": {
+            "partOfSpeech": "subs",
+            "case": "nominative",
+            "gender": "masculine",
+            "number": "singular"
+          },
+          "dictionaryEntryId": "G3056"
+        },
+        {
+          "id": "n1904-v1.0.0-49041",
+          "sourceNodeId": 49041,
+          "form": "ἦν",
+          "lemma": "εἰμί",
+          "normalizedSearch": "ην",
+          "lemmaSearch": "ειμι",
+          "strongNumber": "G1510",
+          "transliteration": "eimí",
+          "morphology": {
+            "partOfSpeech": "verb",
+            "number": "singular",
+            "person": "p3",
+            "tense": "imperfect",
+            "voice": "active",
+            "mood": "indicative"
+          },
+          "dictionaryEntryId": "G1510"
+        },
+        {
+          "id": "n1904-v1.0.0-49042",
+          "sourceNodeId": 49042,
+          "form": "πρὸς",
+          "lemma": "πρός",
+          "normalizedSearch": "προσ",
+          "lemmaSearch": "προσ",
+          "strongNumber": "G4314",
+          "transliteration": "prós",
+          "morphology": {
+            "partOfSpeech": "prep"
+          },
+          "dictionaryEntryId": "G4314"
+        },
+        {
+          "id": "n1904-v1.0.0-49043",
+          "sourceNodeId": 49043,
+          "form": "τὸν",
+          "lemma": "ὁ",
+          "normalizedSearch": "τον",
+          "lemmaSearch": "ο",
+          "strongNumber": "G3588",
+          "transliteration": "ho",
+          "morphology": {
+            "partOfSpeech": "art",
+            "case": "accusative",
+            "gender": "masculine",
+            "number": "singular"
+          },
+          "dictionaryEntryId": "G3588"
+        },
+        {
+          "id": "n1904-v1.0.0-49044",
+          "sourceNodeId": 49044,
+          "form": "Θεόν,",
+          "lemma": "θεός",
+          "normalizedSearch": "θεον,",
+          "lemmaSearch": "θεοσ",
+          "strongNumber": "G2316",
+          "transliteration": "theós",
+          "morphology": {
+            "partOfSpeech": "subs",
+            "case": "accusative",
+            "gender": "masculine",
+            "number": "singular"
+          },
+          "dictionaryEntryId": "G2316"
+        },
+        {
+          "id": "n1904-v1.0.0-49045",
+          "sourceNodeId": 49045,
+          "form": "καὶ",
+          "lemma": "καί",
+          "normalizedSearch": "και",
+          "lemmaSearch": "και",
+          "strongNumber": "G2532",
+          "transliteration": "kaí",
+          "morphology": {
+            "partOfSpeech": "conj"
+          },
+          "dictionaryEntryId": "G2532"
+        },
+        {
+          "id": "n1904-v1.0.0-49046",
+          "sourceNodeId": 49046,
+          "form": "Θεὸς",
+          "lemma": "θεός",
+          "normalizedSearch": "θεοσ",
+          "lemmaSearch": "θεοσ",
+          "strongNumber": "G2316",
+          "transliteration": "theós",
+          "morphology": {
+            "partOfSpeech": "subs",
+            "case": "nominative",
+            "gender": "masculine",
+            "number": "singular"
+          },
+          "dictionaryEntryId": "G2316"
+        },
+        {
+          "id": "n1904-v1.0.0-49047",
+          "sourceNodeId": 49047,
+          "form": "ἦν",
+          "lemma": "εἰμί",
+          "normalizedSearch": "ην",
+          "lemmaSearch": "ειμι",
+          "strongNumber": "G1510",
+          "transliteration": "eimí",
+          "morphology": {
+            "partOfSpeech": "verb",
+            "number": "singular",
+            "person": "p3",
+            "tense": "imperfect",
+            "voice": "active",
+            "mood": "indicative"
+          },
+          "dictionaryEntryId": "G1510"
+        },
+        {
+          "id": "n1904-v1.0.0-49048",
+          "sourceNodeId": 49048,
+          "form": "ὁ",
+          "lemma": "ὁ",
+          "normalizedSearch": "ο",
+          "lemmaSearch": "ο",
+          "strongNumber": "G3588",
+          "transliteration": "ho",
+          "morphology": {
+            "partOfSpeech": "art",
+            "case": "nominative",
+            "gender": "masculine",
+            "number": "singular"
+          },
+          "dictionaryEntryId": "G3588"
+        },
+        {
+          "id": "n1904-v1.0.0-49049",
+          "sourceNodeId": 49049,
+          "form": "Λόγος.",
+          "lemma": "λόγος",
+          "normalizedSearch": "λογοσ.",
+          "lemmaSearch": "λογοσ",
+          "strongNumber": "G3056",
+          "transliteration": "lógos",
+          "morphology": {
+            "partOfSpeech": "subs",
+            "case": "nominative",
+            "gender": "masculine",
+            "number": "singular"
+          },
+          "dictionaryEntryId": "G3056"
+        }
+      ],
+      "exactText": "Ἐν ἀρχῇ ἦν ὁ Λόγος, καὶ ὁ Λόγος ἦν πρὸς τὸν Θεόν, καὶ Θεὸς ἦν ὁ Λόγος.",
+      "englishSourceId": "john-1-1",
+      "englishTextIntegrityCheck": "matches-exact-phase-one-source",
+      "alignmentGroups": [
+        {
+          "id": "john1-in-the-beginning",
+          "english": [
+            {
+              "start": 0,
+              "end": 16,
+              "text": "In the beginning"
+            }
+          ],
+          "tokenIds": [
+            "n1904-v1.0.0-49033",
+            "n1904-v1.0.0-49034"
+          ],
+          "reviewNote": "One English phrase maps explicitly to two Greek tokens.",
+          "reviewStatus": "reviewed"
+        },
+        {
+          "id": "john1-was-1",
+          "english": [
+            {
+              "start": 17,
+              "end": 20,
+              "text": "was"
+            }
+          ],
+          "tokenIds": [
+            "n1904-v1.0.0-49035"
+          ],
+          "reviewNote": "Explicit first occurrence, tied to N1904 slot 49035.",
+          "reviewStatus": "reviewed"
+        },
+        {
+          "id": "john1-word-1",
+          "english": [
+            {
+              "start": 21,
+              "end": 29,
+              "text": "the Word"
+            }
+          ],
+          "tokenIds": [
+            "n1904-v1.0.0-49036",
+            "n1904-v1.0.0-49037"
+          ],
+          "reviewNote": "English phrase maps to the Greek article and noun as a group.",
+          "reviewStatus": "reviewed"
+        },
+        {
+          "id": "john1-and-1",
+          "english": [
+            {
+              "start": 31,
+              "end": 34,
+              "text": "and"
+            }
+          ],
+          "tokenIds": [
+            "n1904-v1.0.0-49038"
+          ],
+          "reviewNote": "Explicit first occurrence, tied to N1904 slot 49038.",
+          "reviewStatus": "reviewed"
+        },
+        {
+          "id": "john1-word-2",
+          "english": [
+            {
+              "start": 35,
+              "end": 43,
+              "text": "the Word"
+            }
+          ],
+          "tokenIds": [
+            "n1904-v1.0.0-49039",
+            "n1904-v1.0.0-49040"
+          ],
+          "reviewNote": "Explicit second occurrence, tied to the following Greek article and noun.",
+          "reviewStatus": "reviewed"
+        },
+        {
+          "id": "john1-was-2",
+          "english": [
+            {
+              "start": 44,
+              "end": 47,
+              "text": "was"
+            }
+          ],
+          "tokenIds": [
+            "n1904-v1.0.0-49041"
+          ],
+          "reviewNote": "Explicit second occurrence, tied to N1904 slot 49041.",
+          "reviewStatus": "reviewed"
+        },
+        {
+          "id": "john1-with",
+          "english": [
+            {
+              "start": 48,
+              "end": 52,
+              "text": "with"
+            }
+          ],
+          "tokenIds": [
+            "n1904-v1.0.0-49042"
+          ],
+          "reviewNote": "Explicit pilot link to the supplied Greek preposition.",
+          "reviewStatus": "reviewed"
+        },
+        {
+          "id": "john1-god-1",
+          "english": [
+            {
+              "start": 53,
+              "end": 56,
+              "text": "God"
+            }
+          ],
+          "tokenIds": [
+            "n1904-v1.0.0-49043",
+            "n1904-v1.0.0-49044"
+          ],
+          "reviewNote": "One English word aligns to the Greek article and noun as a group.",
+          "reviewStatus": "reviewed"
+        },
+        {
+          "id": "john1-and-2",
+          "english": [
+            {
+              "start": 58,
+              "end": 61,
+              "text": "and"
+            }
+          ],
+          "tokenIds": [
+            "n1904-v1.0.0-49045"
+          ],
+          "reviewNote": "Explicit second occurrence, tied to N1904 slot 49045.",
+          "reviewStatus": "reviewed"
+        },
+        {
+          "id": "john1-god-2",
+          "english": [
+            {
+              "start": 75,
+              "end": 78,
+              "text": "God"
+            }
+          ],
+          "tokenIds": [
+            "n1904-v1.0.0-49046"
+          ],
+          "reviewNote": "Explicit second occurrence, tied to the anarthrous nominative noun in the supplied N1904 text.",
+          "reviewStatus": "reviewed"
+        },
+        {
+          "id": "john1-was-3",
+          "english": [
+            {
+              "start": 71,
+              "end": 74,
+              "text": "was"
+            }
+          ],
+          "tokenIds": [
+            "n1904-v1.0.0-49047"
+          ],
+          "reviewNote": "Explicit third occurrence, tied to N1904 slot 49047.",
+          "reviewStatus": "reviewed"
+        },
+        {
+          "id": "john1-word-3",
+          "english": [
+            {
+              "start": 62,
+              "end": 70,
+              "text": "the Word"
+            }
+          ],
+          "tokenIds": [
+            "n1904-v1.0.0-49048",
+            "n1904-v1.0.0-49049"
+          ],
+          "reviewNote": "Explicit third occurrence, tied to the final Greek article and noun.",
+          "reviewStatus": "reviewed"
+        }
+      ],
+      "unalignedEnglishText": [
+        {
+          "start": 16,
+          "end": 17,
+          "text": " "
+        },
+        {
+          "start": 20,
+          "end": 21,
+          "text": " "
+        },
+        {
+          "start": 29,
+          "end": 31,
+          "text": ", "
+        },
+        {
+          "start": 34,
+          "end": 35,
+          "text": " "
+        },
+        {
+          "start": 43,
+          "end": 44,
+          "text": " "
+        },
+        {
+          "start": 47,
+          "end": 48,
+          "text": " "
+        },
+        {
+          "start": 52,
+          "end": 53,
+          "text": " "
+        },
+        {
+          "start": 56,
+          "end": 58,
+          "text": ", "
+        },
+        {
+          "start": 61,
+          "end": 62,
+          "text": " "
+        },
+        {
+          "start": 70,
+          "end": 71,
+          "text": " "
+        },
+        {
+          "start": 74,
+          "end": 75,
+          "text": " "
+        },
+        {
+          "start": 78,
+          "end": 79,
+          "text": "."
+        }
+      ]
+    }
+  ],
+  "lexiconEntries": [
+    {
+      "id": "G1510",
+      "language": "Greek",
+      "strongNumber": "G1510",
+      "lemma": "εἰμί",
+      "transliteration": "eimí",
+      "definition": "I exist (used only when emphatic)",
+      "derivation": "the first person singular present indicative; a prolonged form of a primary and defective verb;",
+      "sourceRecordId": "strong-greek-xml-1.4",
+      "pilotVerseReferences": [
+        "John 1:1"
+      ]
+    },
+    {
+      "id": "G1722",
+      "language": "Greek",
+      "strongNumber": "G1722",
+      "lemma": "ἐν",
+      "transliteration": "en",
+      "definition": "\"in,\" at, (up-)on, by, etc.",
+      "derivation": "a primary preposition denoting (fixed) position (in place, time or state), and (by implication) instrumentality (medially or constructively), i.e. a relation of rest (intermediate between and );",
+      "sourceRecordId": "strong-greek-xml-1.4",
+      "pilotVerseReferences": [
+        "John 1:1"
+      ]
+    },
+    {
+      "id": "G2316",
+      "language": "Greek",
+      "strongNumber": "G2316",
+      "lemma": "θεός",
+      "transliteration": "theós",
+      "definition": "figuratively, a magistrate; by Hebraism, very",
+      "derivation": "of uncertain affinity; a deity, especially (with ) the supreme Divinity;",
+      "sourceRecordId": "strong-greek-xml-1.4",
+      "pilotVerseReferences": [
+        "John 1:1"
+      ]
+    },
+    {
+      "id": "G2532",
+      "language": "Greek",
+      "strongNumber": "G2532",
+      "lemma": "καί",
+      "transliteration": "kaí",
+      "definition": "and, also, even, so then, too, etc.; often used in connection (or composition) with other particles or small words",
+      "derivation": "apparently, a primary particle, having a copulative and sometimes also a cumulative force;",
+      "sourceRecordId": "strong-greek-xml-1.4",
+      "pilotVerseReferences": [
+        "John 1:1"
+      ]
+    },
+    {
+      "id": "G3056",
+      "language": "Greek",
+      "strongNumber": "G3056",
+      "lemma": "λόγος",
+      "transliteration": "lógos",
+      "definition": "something said (including the thought); by implication, a topic (subject of discourse), also reasoning (the mental faculty) or motive; by extension, a computation; specially, (with the article in John) the Divine Expression (i.e. Christ)",
+      "derivation": "from ;",
+      "sourceRecordId": "strong-greek-xml-1.4",
+      "pilotVerseReferences": [
+        "John 1:1"
+      ]
+    },
+    {
+      "id": "G3588",
+      "language": "Greek",
+      "strongNumber": "G3588",
+      "lemma": "ὁ",
+      "transliteration": "ho",
+      "definition": "the (sometimes to be supplied, at others omitted, in English idiom)",
+      "derivation": "the definite article;",
+      "sourceRecordId": "strong-greek-xml-1.4",
+      "pilotVerseReferences": [
+        "John 1:1"
+      ]
+    },
+    {
+      "id": "G4314",
+      "language": "Greek",
+      "strongNumber": "G4314",
+      "lemma": "πρός",
+      "transliteration": "prós",
+      "definition": "a preposition of direction; forward to, i.e. toward (with the genitive case, the side of, i.e. pertaining to; with the dative case, by the side of, i.e. near to; usually with the accusative case, the place, time, occasion, or respect, which is the destination of the relation, i.e. whither or for which it is predicated)",
+      "derivation": "a strengthened form of ;",
+      "sourceRecordId": "strong-greek-xml-1.4",
+      "pilotVerseReferences": [
+        "John 1:1"
+      ]
+    },
+    {
+      "id": "G746",
+      "language": "Greek",
+      "strongNumber": "G746",
+      "lemma": "ἀρχή",
+      "transliteration": "archḗ",
+      "definition": "(properly abstract) a commencement, or (concretely) chief (in various applications of order, time, place, or rank)",
+      "derivation": "from ;",
+      "sourceRecordId": "strong-greek-xml-1.4",
+      "pilotVerseReferences": [
+        "John 1:1"
+      ]
+    },
+    {
+      "id": "H258",
+      "language": "Hebrew",
+      "strongNumber": "H258",
+      "lemma": "אָחַד",
+      "transliteration": "ʼâchad",
+      "definition": "to unify, i.e. (figuratively) collect (one's thoughts)",
+      "derivation": "perhaps a primitive root;",
+      "sourceRecordId": "strong-hebrew-osis",
+      "pilotVerseReferences": []
+    },
+    {
+      "id": "H259",
+      "language": "Hebrew",
+      "strongNumber": "H259",
+      "lemma": "אֶחָד",
+      "transliteration": "ʼechâd",
+      "definition": "properly, united, i.e. one; or (as an ordinal) first",
+      "derivation": "a numeral from ;",
+      "sourceRecordId": "strong-hebrew-osis",
+      "pilotVerseReferences": []
+    },
+    {
+      "id": "H3068",
+      "language": "Hebrew",
+      "strongNumber": "H3068",
+      "lemma": "יְהֹוָה",
+      "transliteration": "Yᵉhôvâh",
+      "definition": "Jehovah, Jewish national name of God",
+      "derivation": "from ; (the) self-Existent or Eternal;",
+      "sourceRecordId": "strong-hebrew-osis",
+      "pilotVerseReferences": []
+    },
+    {
+      "id": "H3069",
+      "language": "Hebrew",
+      "strongNumber": "H3069",
+      "lemma": "יְהֹוִה",
+      "transliteration": "Yᵉhôvih",
+      "definition": "{YHWH}",
+      "derivation": "a variation of (used after , and pronounced by Jews as , in order to prevent the repetition of the same sound, since they elsewhere pronounce as )",
+      "sourceRecordId": "strong-hebrew-osis",
+      "pilotVerseReferences": []
+    },
+    {
+      "id": "H3478",
+      "language": "Hebrew",
+      "strongNumber": "H3478",
+      "lemma": "יִשְׂרָאֵל",
+      "transliteration": "Yisrâʼêl",
+      "definition": "Jisrael, a symbolical name of Jacob; also (typically) of his posterity",
+      "derivation": "from and ; he will rule as God;",
+      "sourceRecordId": "strong-hebrew-osis",
+      "pilotVerseReferences": []
+    },
+    {
+      "id": "H3479",
+      "language": "Hebrew",
+      "strongNumber": "H3479",
+      "lemma": "יִשְׂרָאֵל",
+      "transliteration": "Yisrâʼêl",
+      "definition": "{Jisrael, a symbolical name of Jacob; also (typically) of his posterity}",
+      "derivation": "(Aramaic) corresponding to",
+      "sourceRecordId": "strong-hebrew-osis",
+      "pilotVerseReferences": []
+    },
+    {
+      "id": "H430",
+      "language": "Hebrew",
+      "strongNumber": "H430",
+      "lemma": "אֱלֹהִים",
+      "transliteration": "ʼĕlôhîym",
+      "definition": "gods in the ordinary sense; but specifically used (in the plural thus, especially with the article) of the supreme God; occasionally applied by way of deference to magistrates; and sometimes as a superlative",
+      "derivation": "plural of ;",
+      "sourceRecordId": "strong-hebrew-osis",
+      "pilotVerseReferences": [
+        "Deuteronomy 6:4"
+      ]
+    },
+    {
+      "id": "H8085",
+      "language": "Hebrew",
+      "strongNumber": "H8085",
+      "lemma": "שָׁמַע",
+      "transliteration": "shâmaʻ",
+      "definition": "to hear intelligently (often with implication of attention, obedience, etc.; causatively, to tell, etc.)",
+      "derivation": "a primitive root;",
+      "sourceRecordId": "strong-hebrew-osis",
+      "pilotVerseReferences": []
+    },
+    {
+      "id": "H8086",
+      "language": "Hebrew",
+      "strongNumber": "H8086",
+      "lemma": "שְׁמַע",
+      "transliteration": "shᵉmaʻ",
+      "definition": "{to hear intelligently (often with implication of attention, obedience, etc.; causatively, to tell, etc.)}",
+      "derivation": "(Aramaic) corresponding to",
+      "sourceRecordId": "strong-hebrew-osis",
+      "pilotVerseReferences": []
+    },
+    {
+      "id": "H8087",
+      "language": "Hebrew",
+      "strongNumber": "H8087",
+      "lemma": "שֶׁמַע",
+      "transliteration": "Shemaʻ",
+      "definition": "Shema, the name of a place in Palestine and of four Israelites",
+      "derivation": "for the same as ;",
+      "sourceRecordId": "strong-hebrew-osis",
+      "pilotVerseReferences": []
+    },
+    {
+      "id": "H8088",
+      "language": "Hebrew",
+      "strongNumber": "H8088",
+      "lemma": "שֵׁמַע",
+      "transliteration": "shêmaʻ",
+      "definition": "something heard, i.e. a sound, rumor, announcement; abstractly, audience",
+      "derivation": "from ;",
+      "sourceRecordId": "strong-hebrew-osis",
+      "pilotVerseReferences": []
+    },
+    {
+      "id": "H8089",
+      "language": "Hebrew",
+      "strongNumber": "H8089",
+      "lemma": "שֹׁמַע",
+      "transliteration": "shômaʻ",
+      "definition": "a report",
+      "derivation": "from ;",
+      "sourceRecordId": "strong-hebrew-osis",
+      "pilotVerseReferences": []
+    },
+    {
+      "id": "H8090",
+      "language": "Hebrew",
+      "strongNumber": "H8090",
+      "lemma": "שְׁמָע",
+      "transliteration": "Shᵉmâʻ",
+      "definition": "Shema, a place in Palestine",
+      "derivation": "for ;",
+      "sourceRecordId": "strong-hebrew-osis",
+      "pilotVerseReferences": []
+    },
+    {
+      "id": "H8091",
+      "language": "Hebrew",
+      "strongNumber": "H8091",
+      "lemma": "שָׁמָע",
+      "transliteration": "Shâmâʻ",
+      "definition": "Shama, an Israelite",
+      "derivation": "from ; obedient;",
+      "sourceRecordId": "strong-hebrew-osis",
+      "pilotVerseReferences": []
+    }
+  ],
+  "importReport": {
+    "status": "PASS WITH WARNINGS",
+    "checkedReferences": [
+      "Deuteronomy 6:4",
+      "John 1:1"
+    ],
+    "passageTokenCounts": {
+      "Deuteronomy 6:4": 6,
+      "John 1:1": 17
+    },
+    "alignmentGroupCounts": {
+      "Deuteronomy 6:4": 6,
+      "John 1:1": 12
+    },
+    "unalignedEnglishRanges": {
+      "Deuteronomy 6:4": [
+        {
+          "start": 4,
+          "end": 6,
+          "text": ", "
+        },
+        {
+          "start": 12,
+          "end": 14,
+          "text": ": "
+        },
+        {
+          "start": 22,
+          "end": 26,
+          "text": " is "
+        },
+        {
+          "start": 33,
+          "end": 35,
+          "text": ". "
+        },
+        {
+          "start": 43,
+          "end": 47,
+          "text": " is "
+        },
+        {
+          "start": 50,
+          "end": 51,
+          "text": "."
+        }
+      ],
+      "John 1:1": [
+        {
+          "start": 29,
+          "end": 31,
+          "text": ", "
+        },
+        {
+          "start": 56,
+          "end": 58,
+          "text": ", "
+        },
+        {
+          "start": 78,
+          "end": 79,
+          "text": "."
+        }
+      ]
+    },
+    "missingVerses": [],
+    "ambiguousMappings": [
+      {
+        "reference": "Deuteronomy 6:4",
+        "tokenId": "bhsa-v3-97014",
+        "candidates": [
+          "H8085",
+          "H8086",
+          "H8087",
+          "H8088",
+          "H8089",
+          "H8090",
+          "H8091"
+        ],
+        "detail": "Hebrew lemma matches 7 Strong entries; no number attached"
+      },
+      {
+        "reference": "Deuteronomy 6:4",
+        "tokenId": "bhsa-v3-97015",
+        "candidates": [
+          "H3478",
+          "H3479"
+        ],
+        "detail": "Hebrew lemma matches 2 Strong entries; no number attached"
+      },
+      {
+        "reference": "Deuteronomy 6:4",
+        "tokenId": "bhsa-v3-97016",
+        "candidates": [
+          "H3068",
+          "H3069"
+        ],
+        "detail": "Hebrew lemma matches 2 Strong entries; no number attached"
+      },
+      {
+        "reference": "Deuteronomy 6:4",
+        "tokenId": "bhsa-v3-97018",
+        "candidates": [
+          "H3068",
+          "H3069"
+        ],
+        "detail": "Hebrew lemma matches 2 Strong entries; no number attached"
+      },
+      {
+        "reference": "Deuteronomy 6:4",
+        "tokenId": "bhsa-v3-97019",
+        "candidates": [
+          "H258",
+          "H259"
+        ],
+        "detail": "Hebrew lemma matches 2 Strong entries; no number attached"
+      }
+    ],
+    "invalidTags": []
+  }
+}

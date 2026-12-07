@@ -1,0 +1,17 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+screenshots/*.tmp.png
+*.local
+.DS_Store
+Thumbs.db
+__pycache__/
+*.py[cod]
+
+# Local research-source archives are not required to build the published app.
+# Keep only the cross-reference dataset used by the Reader at runtime.
+Data/*
+!Data/cross-references/
+Data/cross-references/*
+!Data/cross-references/cross_references.txt
