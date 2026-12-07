@@ -59,13 +59,14 @@ export function PrivacyPage() {
     <p>Use Clear chat history under <Link to="/ask">Ask a Question</Link> to remove conversations, or clear this site’s browser data to remove local history and preferences. Word and session backup downloads are created on your device. Clearing site data does not delete a file you already downloaded.</p>
     <h2>Hosting and external sites</h2>
     <p>GitHub Pages serves the site. GitHub says it logs visitors’ IP addresses for security. See <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages data collection</a> and the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>. If you follow a link to another site, that site’s own privacy policy applies.</p>
-    <p>No payment details are requested or collected on this site.</p>
+    <p>No payment details are requested or collected on this site. The optional support link opens PayPal, which handles payments under its own privacy policy.</p>
   </InformationPage>
 }
 
 export function SupportPage() {
   return <InformationPage title="Help keep this site free">
-    <p>Everyone has the same access to this resource. An optional contribution, if offered, would help cover the costs of keeping it online. Giving does not unlock features or change anyone’s access.</p>
-    <p>Online contributions aren’t set up right now. You can help by sharing the site or <a href={project + '/issues'}>flagging a correction on GitHub</a>.</p>
+    <p>Everyone has the same access to this resource. Optional contributions help cover the costs of keeping this site online. Giving does not unlock features or change anyone’s access.</p>
+    <p><a href="https://www.paypal.com/paypalme/mcographics" target="_blank" rel="noopener noreferrer">Give with PayPal</a></p>
+    <p>You choose the amount on PayPal. The site itself does not collect payment details.</p>
   </InformationPage>
 }

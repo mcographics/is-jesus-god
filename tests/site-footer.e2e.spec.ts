@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('the small footer links to credits, terms, privacy, and support without collecting payments', async ({ page }) => {
+test('the small footer links to credits, terms, privacy, and optional PayPal support', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   await expect(page.getByRole('navigation', { name: 'Footer navigation' })).toHaveCount(0)
@@ -16,7 +16,8 @@ test('the small footer links to credits, terms, privacy, and support without col
   await expect(page.getByText('GitHub says it logs visitors’ IP addresses', { exact: false })).toBeVisible()
   await footer.getByRole('link', { name: 'Help keep this site free' }).click()
   await expect(page.getByRole('heading', { name: 'Help keep this site free' })).toBeVisible()
-  await expect(page.getByText('Online contributions aren’t set up right now.', { exact: false })).toBeVisible()
+  await expect(page.getByText('Giving does not unlock features', { exact: false })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Give with PayPal' })).toHaveAttribute('href', 'https://www.paypal.com/paypalme/mcographics')
   await expect(page.locator('input, button')).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   await page.getByRole('navigation', { name: 'Study navigation' }).getByRole('link', { name: 'Ask a Question' }).click()
