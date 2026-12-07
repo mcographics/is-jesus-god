@@ -65,7 +65,7 @@ export function PrivacyPage() {
 
 export function SupportPage() {
   return <InformationPage title="Help keep this site free">
-    <p>Everyone has the same access to this resource. An optional contribution, if offered, would help cover the costs of keeping it online. Giving would not unlock features or change anyone’s access.</p>
+    <p>Everyone has the same access to this resource. An optional contribution, if offered, would help cover the costs of keeping it online. Giving does not unlock features or change anyone’s access.</p>
     <p>Online contributions aren’t set up right now. You can help by sharing the site or <a href={project + '/issues'}>flagging a correction on GitHub</a>.</p>
   </InformationPage>
 }
