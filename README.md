@@ -4,6 +4,7 @@ A dark, conversation-first Scripture research application with a standalone Bibl
 
 ## What is included
 
+- **Welcome and history:** Enter opens a welcome panel with browser-only data guidance. The top navigation includes a starter Early Church History timeline with primary-source readings.
 - **Ask:** a natural-language interface backed by a local, reviewed answer and Scripture collection. Answers distinguish source wording, Christian traditions, and this project's Christian reading.
 - **Bible Reader:** 14 separately attributed English editions, including KJV as the default. Book, chapter, verse search, translation switching, contextual cross-references, and passage links are supported.
 - **Word study:** subtle interactive highlights only for the reviewed English alignments in Deuteronomy 6:4 and John 1:1. Hover or keyboard focus previews a verified Strong entry; click or tap opens the detailed study panel.
@@ -11,7 +12,7 @@ A dark, conversation-first Scripture research application with a standalone Bibl
 - **Contextual research:** Strong's dictionary entries, related occurrences, cross-references, source attribution, and the Bible Reader are available in context without discarding the current passage.
 - **Landing page:** the supplied 1914 × 822 banner is split and animated as layered artwork; reduced-motion users see the untouched image.
 
-The app runs in the browser and does not require an account, API key, hosted database, or paid service. Conversations are stored in the current browser. Ask currently uses reviewed local records and deterministic Scripture lookup; it does **not** call a generative AI or claim to provide comprehensive RAG answers. Unsupported questions receive an explicit limited-evidence response.
+The app runs in the browser and does not require an account, API key, hosted database, or paid service. Conversations and the last active thread are stored in the current browser with no site account. The history menu supports Word transcripts, importable JSON backups, and clearing history. Browser site data is scoped to the address and protocol; users switching from HTTP to HTTPS can move conversations by exporting and importing a backup. Google Drive export and cloud sync are not included. Ask currently uses reviewed local records and deterministic Scripture lookup; it does **not** call a generative AI or claim to provide comprehensive RAG answers. Unsupported questions receive an explicit limited-evidence response.
 
 ## Run locally
 

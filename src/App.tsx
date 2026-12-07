@@ -1,51 +1,26 @@
 import { type ReactNode, useEffect, useState } from 'react'
-import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { reviewedAnswers } from './data/answers'
 import { lexiconEntries, type LexiconLanguage } from './data/lexicon'
 import { scriptureSources, getSourceById, type ScriptureSource } from './data/sources'
 import { topics } from './data/topics'
 import ConversationPage from './pages/ConversationPage'
-import { readThreads } from './lib/conversations'
+import { ChurchHistoryPage, StudyNavigation, WelcomePage } from './pages/StudyHome'
 import OriginalTexts from './pages/OriginalTexts'
 import ReaderPage from './pages/ReaderPage'
 import strongDictionariesUrl from './data/strong-dictionaries.json?url'
 import { searchStudyLexicon, studyData, type StudyLexiconEntry } from './lib/study'
 import LandingArtwork from './pages/LandingArtwork'
 
-function ResearchSidebar({ history = readThreads().filter(item => item.questions.length).map(item => ({ id: item.id, label: item.questions[0] })) }: { history?: { id: string; label: string }[] }) {
-  const [expanded, setExpanded] = useState(() => window.matchMedia('(min-width: 761px)').matches)
-  const [settings, setSettings] = useState(false)
-  return <aside className={`research-sidebar unified-sidebar${expanded ? '' : ' sidebar-collapsed'}`}>
-    <button type="button" className="sidebar-toggle" aria-expanded={expanded} aria-controls="workspace-navigation" onClick={() => setExpanded(!expanded)}>{expanded ? 'Hide sidebar' : 'Show sidebar'}</button>
-    <div id="workspace-navigation" hidden={!expanded}>
-      <Link className="research-brand" to="/">Is Jesus God?</Link>
-      <nav aria-label="Research navigation">
-        <Link className="research-new" to="/ask">＋ New Question</Link>
-        <NavLink to="/reader">Bible Reader</NavLink>
-        <details><summary>Conversation History</summary>
-          {history.length ? history.map(item => <Link key={item.id} to={`/ask?conversation=${item.id}`}>{item.label}</Link>) : <p>No saved conversations.</p>}
-        </details>
-        <button type="button" className="sidebar-toggle" aria-expanded={settings} onClick={() => setSettings(!settings)}>Settings</button>
-        {settings && <div className="sidebar-settings"><p>Conversations are saved in this browser.</p><Link to="/reader#reading-preferences">Reading preferences</Link><Link to="/sources">Sources and editions</Link></div>}
-      </nav>
-    </div>
-  </aside>
-}
-
 function SiteFooter() {
   return <footer className="research-site-footer"><span>Is Jesus God?</span><Link to="/sources">Sources and editions</Link></footer>
 }
 
 function StudyWorkspace({ children }: { children: ReactNode }) {
-  const location = useLocation()
-  const section = location.pathname.split('/')[1]
-  const labels: Record<string, string> = {
-    topics: 'Topics', reader: 'Bible Reader', lexicon: 'Lexicon', sources: 'Sources',
-  }
-  return <div className={`research study-workspace study-workspace-${section}`}>
-    <ResearchSidebar />
+  const section = useLocation().pathname.split('/')[1]
+  return <div className={'research study-workspace study-workspace-' + section}>
+    <StudyNavigation />
     <main className="research-main">
-      <header className="research-header"><Link to="/ask" aria-label="Back to Ask">‹</Link><span>{labels[section] ?? 'Scripture Research'}</span></header>
       <div className="study-workspace-content">{children}</div>
       <SiteFooter />
     </main>
@@ -56,17 +31,13 @@ function PageHeading({ eyebrow, title, description }: { eyebrow: string; title: 
   return <div className="page-heading"><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="page-description">{description}</p></div>
 }
 
-function AskPage() {
-  return <ConversationPage sidebar={history => <ResearchSidebar history={history} />} />
-}
-
 function LandingPage() {
   const navigate = useNavigate()
   return <main className="landing-screen" aria-labelledby="landing-title">
     <div className="landing-scene">
       <LandingArtwork />
       <h1 id="landing-title" className="sr-only">Is Jesus God?</h1>
-      <button className="landing-enter" type="button" onClick={() => navigate('/ask')}>Enter <span aria-hidden="true">↗</span></button>
+      <button className="landing-enter" type="button" onClick={() => navigate('/welcome')}>Enter <span aria-hidden="true">↗</span></button>
     </div>
   </main>
 }
@@ -280,10 +251,12 @@ export default function App() {
   const legacyQuestionLink = location.pathname === '/' && new URLSearchParams(location.search).has('q')
   if (location.pathname === '/' && !legacyQuestionLink) return <LandingPage />
 
-  if (location.pathname === '/ask') return <AskPage />
+  if (location.pathname === '/ask') return <div className="research conversation-shell"><StudyNavigation /><ConversationPage /></div>
 
   return <StudyWorkspace><Routes>
     <Route path="/" element={<Navigate to={`/ask${location.search}`} replace />} />
+    <Route path="/welcome" element={<WelcomePage />} />
+    <Route path="/history" element={<ChurchHistoryPage />} />
     <Route path="/topics" element={<TopicsPage />} />
     <Route path="/topics/:slug" element={<TopicDetailPage />} />
     <Route path="/sources" element={<SourcesPage />} />

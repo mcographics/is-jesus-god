@@ -56,7 +56,7 @@ test('verified Hebrew and Greek groups open from both reading lines', async ({ p
   await page.screenshot({ path: 'screenshots/reader-desktop.png' })
 })
 
-test('mobile chapter reading stays readable and opens the word study as a sheet', async ({ page }) => {
+test('mobile chapter reading stays readable and opens the word study as a pop-up', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/reader?translation=webp&ref=deuteronomy-6-4')
   await page.getByRole('button', { name: 'Show interlinear' }).click()
@@ -72,9 +72,9 @@ test('mobile chapter reading stays readable and opens the word study as a sheet'
   const panel = page.getByRole('dialog', { name: 'Study the sourced form' })
   await expect(panel).toBeVisible()
   const bounds = await panel.boundingBox()
-  expect(bounds?.x).toBe(0)
+  expect(bounds?.x).toBeGreaterThan(0)
   expect(bounds?.y).toBeGreaterThan(0)
-  expect(bounds?.height).toBeGreaterThan(500)
+  expect(bounds?.height).toBeLessThan(600)
   await expect(panel.locator('.study-exact-form')).toHaveText('שְׁמַ֖ע')
   await page.screenshot({ path: 'screenshots/reader-mobile-word-study.png' })
   await page.keyboard.press('Escape')

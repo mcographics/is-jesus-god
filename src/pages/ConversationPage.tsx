@@ -1,20 +1,24 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type FormEvent, type ChangeEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { labelFor, loadBible, quoteFor, synthesize, type BibleDataset, type Citation } from '../lib/research'
 import ResearchPanel, { PassageQuote } from './ResearchPanel'
 
-import { readThreads, storageKey } from '../lib/conversations'
+import { activeThreadId, clearThreads, makeBackup, mergeBackup, newThreadId, readBackup, readThreads, setActiveThread, storageKey, writeThreads, type Thread } from '../lib/conversations'
+import { downloadFile, makeWordTranscript } from '../lib/conversationExports'
 
-export default function ConversationPage({ sidebar }: { sidebar: (history: { id: string; label: string }[]) => ReactNode }) {
+export default function ConversationPage() {
   const [params, setParams] = useSearchParams()
   const [threads, setThreads] = useState(readThreads)
   const [input, setInput] = useState('')
   const [bible, setBible] = useState<BibleDataset>()
   const [error, setError] = useState(false)
   const [copyStatus, setCopyStatus] = useState('')
+  const [historyStatus, setHistoryStatus] = useState('')
+  const [exporting, setExporting] = useState(false)
   const [panel, setPanel] = useState<{ citation: Citation; group?: string }>()
   const query = params.get('q')?.trim()
-  const thread = threads.find(item => item.id === params.get('conversation'))
+  const selectedId = params.get('conversation') ?? (query || params.has('new') ? '' : activeThreadId())
+  const thread = threads.find(item => item.id === selectedId)
   const questions = useMemo(() => thread?.questions ?? (query ? [query] : []), [thread, query])
   const answers = useMemo(() => bible ? questions.map((question, index) => synthesize(bible, question, questions[index - 1])) : [], [bible, questions])
 
@@ -25,14 +29,88 @@ export default function ConversationPage({ sidebar }: { sidebar: (history: { id:
     return () => { active = false }
   }, [questions.length])
 
+  useEffect(() => {
+    function syncHistory(event: StorageEvent) {
+      if (event.key === storageKey || event.key === null) setThreads(readThreads())
+    }
+    window.addEventListener('storage', syncHistory)
+    return () => window.removeEventListener('storage', syncHistory)
+  }, [])
+
+  function newQuestion() {
+    setInput('')
+    setPanel(undefined)
+    setCopyStatus('')
+    setParams({ new: '1' })
+  }
+
+  function openThread(id: string) {
+    setInput('')
+    setPanel(undefined)
+    setCopyStatus('')
+    try { setActiveThread(id) } catch { /* Private mode may block persistence. */ }
+    setParams({ conversation: id })
+  }
+
+  function persist(updated: Thread[], id: string) {
+    setThreads(updated)
+    try {
+      writeThreads(updated)
+      setActiveThread(id)
+      return true
+    } catch {
+      setHistoryStatus('Could not save to this browser. Export a backup before leaving.')
+      return false
+    }
+  }
+
+  function exportBackup(all: boolean) {
+    const selected = all ? threads : thread ? [thread] : []
+    const blob = new Blob([makeBackup(selected, thread?.id)], { type: 'application/json' })
+    downloadFile('scripture-session-backup.json', blob)
+    setHistoryStatus('Session backup downloaded.')
+  }
+
+  async function exportWord() {
+    if (!thread || exporting) return
+    setExporting(true)
+    try {
+      downloadFile('scripture-conversation.docx', await makeWordTranscript(bible ?? await loadBible(), [thread]))
+      setHistoryStatus('Word export started.')
+    } catch { setHistoryStatus('Could not create the Word file. Try again or download a session backup.') }
+    finally { setExporting(false) }
+  }
+
+  async function importBackup(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    try {
+      if (file.size > 10_000_000) throw new Error('Backup too large')
+      const backup = mergeBackup(threads, readBackup(await file.text()))
+      const saved = persist(backup.threads, backup.activeId)
+      openThread(backup.activeId)
+      if (saved) setHistoryStatus('Session restored. Your existing conversations were kept.')
+    } catch { setHistoryStatus('That file is not a supported conversation backup (maximum 10 MB). Nothing was changed.') }
+  }
+
+  function clearHistory() {
+    if (!window.confirm('Delete all saved conversations in this browser? This cannot be undone without a backup.')) return
+    try {
+      clearThreads()
+      setThreads([])
+      newQuestion()
+      setHistoryStatus('Local chat history cleared.')
+    } catch { setHistoryStatus('Could not clear local chat history.') }
+  }
+
   function submit(event: FormEvent) {
     event.preventDefault()
     const question = input.trim()
     if (!question) return
-    const id = thread?.id ?? crypto.randomUUID()
-    const updated = [{ id, questions: [...questions, question] }, ...threads.filter(item => item.id !== id)].slice(0, 40)
-    setThreads(updated)
-    try { localStorage.setItem(storageKey, JSON.stringify(updated)) } catch { /* Current session remains usable. */ }
+    const id = thread?.id ?? newThreadId()
+    const updated = [{ id, questions: [...questions, question] }, ...threads.filter(item => item.id !== id)]
+    persist(updated, id)
     setInput('')
     setCopyStatus('')
     setParams({ conversation: id })
@@ -46,10 +124,29 @@ export default function ConversationPage({ sidebar }: { sidebar: (history: { id:
     catch { setCopyStatus('Copy failed. You can select and copy the response text.') }
   }
 
-  return <div className="research conversation-shell">
-    {sidebar(threads.filter(item => item.questions.length).map(item => ({ id: item.id, label: item.questions[0] })))}
-    <main className={`research-main conversation-main${questions.length ? '' : ' conversation-empty'}`}>
-      {!questions.length && <h1>Ask a question</h1>}
+  return <main className={`research-main conversation-main${questions.length ? '' : ' conversation-empty'}`}>
+      <section className="chat-history" aria-label="Local conversation history">
+        <div className="chat-history-heading">
+          <h2>Conversations</h2>
+          <button className="button button-quiet" type="button" onClick={newQuestion}>New question</button>
+        </div>
+        {threads.length > 0 ? <div className="chat-history-strip">{threads.map(item =>
+          <button className="button button-quiet" type="button" key={item.id} aria-pressed={thread?.id === item.id} onClick={() => openThread(item.id)}>{item.questions[0]}</button>,
+        )}</div> : <p>No saved conversations yet.</p>}
+        <details className="chat-history-options">
+          <summary>Export, import or clear history</summary>
+          <p>Saved in this browser. Clearing site data deletes your conversations.</p>
+          <div className="chat-history-actions">
+            <button type="button" disabled={!thread || exporting} onClick={() => void exportWord()}>Download Word (.docx)</button>
+            <button type="button" disabled={!thread} onClick={() => exportBackup(false)}>Download this session</button>
+            <button type="button" disabled={!threads.length} onClick={() => exportBackup(true)}>Download all sessions</button>
+            <label>Import session backup <input aria-label="Import session backup" type="file" accept=".json,application/json" onChange={event => void importBackup(event)} /></label>
+            <button type="button" disabled={!threads.length} onClick={clearHistory}>Clear chat history</button>
+          </div>
+        </details>
+        {historyStatus && <p role="status">{historyStatus}</p>}
+      </section>
+      {!questions.length && <div className="chat-start"><h1>Ask a question</h1><p>Explore Scripture and follow the citations. Answers come from the reviewed local collection.</p></div>}
       {questions.length > 0 && <div className="conversation-column">
         <h1 className="sr-only">Scripture research conversation</h1>
         {questions.map((question, index) => <section key={index} className="conversation-turn">
@@ -77,5 +174,4 @@ export default function ConversationPage({ sidebar }: { sidebar: (history: { id:
       </div>
       {panel && bible && <ResearchPanel bible={bible} citation={panel.citation} initialGroup={panel.group} onClose={() => setPanel(undefined)} />}
     </main>
-  </div>
 }

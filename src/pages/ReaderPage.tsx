@@ -15,7 +15,7 @@ import {
   type StudyToken,
 } from '../lib/study'
 
-type ActiveStudy = { sourceId: string; tokenId: string; groupId?: string } | null
+type ActiveStudy = { sourceId: string; tokenId: string; groupId?: string; anchor: { x: number; above: boolean; y: number } } | null
 
 function speakerClass(kind: string | undefined) {
   return kind && ['jesus', 'divine', 'angel'].includes(kind) ? `speaker-${kind}` : ''
@@ -194,6 +194,10 @@ function WordStudyPanel({ passage, source, sourceReturn, active, onClose, onSele
     <button className="study-backdrop" type="button" tabIndex={-1} aria-label="Close word study" onClick={onClose} />
     <aside
       className="word-study-panel"
+      style={window.innerWidth > 760 ? {
+        left: 'clamp(14px, ' + active.anchor.x + 'px, calc(100vw - 424px))',
+        ...(active.anchor.above ? { top: 'auto', bottom: 'min(' + active.anchor.y + 'px, 34dvh)' } : { top: 'min(' + active.anchor.y + 'px, 34dvh)' }),
+      } : undefined}
       ref={panelRef}
       role="dialog"
       aria-modal="true"
@@ -367,7 +371,12 @@ export default function ReaderPage() {
   function openStudy(sourceId: string, group: AlignmentGroup | undefined, tokenId: string, target: HTMLButtonElement) {
     readingScrollRef.current = window.scrollY
     triggerRef.current = target
-    setActiveStudy({ sourceId, tokenId, groupId: group?.id })
+    const rect = target.getBoundingClientRect()
+    const above = rect.top > window.innerHeight / 2
+    setActiveStudy({ sourceId, tokenId, groupId: group?.id, anchor: {
+      x: Math.round(rect.left), above,
+      y: Math.round(above ? window.innerHeight - rect.top + 8 : rect.bottom + 8),
+    } })
   }
 
   function closeStudy() {
