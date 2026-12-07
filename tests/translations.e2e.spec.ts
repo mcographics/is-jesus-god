@@ -45,8 +45,12 @@ test('KJV is the default and switches preserve available locations', async ({ pa
 
 for (const corrupt of [false, true]) {
   test(`${corrupt ? 'Corrupted' : 'Missing'} edition gives a recoverable error`, async ({ page }) => {
-    await page.route(/(?:kjv[-/][^/]*|editions\/kjv)\.json(?:\?.*)?$/, route =>
-      route.fulfill(corrupt ? { status: 200, contentType: 'application/json', body: '{"translationId":"kjv","books":[{}]}' } : { status: 404 }))
+    await page.route(/\/(?:assets\/kjv-[^/]+|editions\/kjv)\.json(?:\?.*)?$/, route => {
+      // In Vite development the source also has a JavaScript ?import&url request.
+      // Intercept the actual data fetch, not the asset URL module.
+      if (route.request().resourceType() !== 'fetch') return route.continue()
+      return route.fulfill(corrupt ? { status: 200, contentType: 'application/json', body: '{"translationId":"kjv","books":[{}]}' } : { status: 404 })
+    })
     await page.goto('/reader')
     await expect(page.getByRole('alert')).toContainText(corrupt ? 'malformed Scripture records' : 'HTTP 404')
     await page.unrouteAll()
