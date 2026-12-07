@@ -10,8 +10,9 @@
       (() => {
         const route = new URL(window.location.href).searchParams.get('__gh_pages_route')
         if (!route) return
+        const siteBase = window.location.pathname.startsWith('/is-jesus-god/') ? '/is-jesus-god/' : '/'
         const target = new URL(route, window.location.origin)
-        if (target.origin !== window.location.origin || !target.pathname.startsWith('/is-jesus-god/')) return
+        if (target.origin !== window.location.origin || !target.pathname.startsWith(siteBase)) return
         history.replaceState(null, '', target.pathname + target.search + target.hash)
       })()
     </script>

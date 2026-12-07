@@ -24,9 +24,9 @@ Create a production build with `npm run build`. The Reader and source datasets a
 
 ## GitHub Pages
 
-The site is published at <https://mcographics.github.io/is-jesus-god/>. The workflow in `.github/workflows/deploy-pages.yml` builds and deploys on pushes to `main` and on manual workflow dispatch. Its build uses the project-site base path, and `public/404.html` restores direct links such as `/reader` after a Pages refresh.
+The GitHub Pages custom domain is `isjesusgod.online`. Its DNS records still need to point to GitHub Pages before the domain can load. The workflow in `.github/workflows/deploy-pages.yml` builds and deploys on pushes to `main` and on manual workflow dispatch. The build uses relative asset URLs so it works at the custom-domain root and the default project-site path. `public/404.html` restores direct links such as `/reader` after a Pages refresh.
 
-Run `npm run build:pages` to produce the same project-site build locally. GitHub Pages publishes the `dist` artifact through the official Pages Actions workflow.
+Run `npm run build:pages` to produce the same Pages build locally. GitHub Pages publishes the `dist` artifact through the official Pages Actions workflow.
 
 ## Data, attribution, and scope
 

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:pages": "tsc -b && vite build --base=/is-jesus-god/",
+    "build:pages": "tsc -b && vite build --base=./",
     "lint": "oxlint src tests playwright.config.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
