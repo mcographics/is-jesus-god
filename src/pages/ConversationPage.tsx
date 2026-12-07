@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent, type ChangeEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ChangeEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { labelFor, loadBible, quoteFor, synthesize, type BibleDataset, type Citation } from '../lib/research'
 import ResearchPanel, { PassageQuote } from './ResearchPanel'
@@ -15,6 +15,7 @@ export default function ConversationPage() {
   const [copyStatus, setCopyStatus] = useState('')
   const [historyStatus, setHistoryStatus] = useState('')
   const [exporting, setExporting] = useState(false)
+  const transcript = useRef<HTMLDivElement>(null)
   const [panel, setPanel] = useState<{ citation: Citation; group?: string }>()
   const query = params.get('q')?.trim()
   const selectedId = params.get('conversation') ?? (query || params.has('new') ? '' : activeThreadId())
@@ -72,10 +73,10 @@ export default function ConversationPage() {
   }
 
   async function exportWord() {
-    if (!thread || exporting) return
+    if (!transcript.current || !bible || exporting) return
     setExporting(true)
     try {
-      downloadFile('scripture-conversation.docx', await makeWordTranscript(bible ?? await loadBible(), [thread]))
+      downloadFile('scripture-conversation.docx', await makeWordTranscript(transcript.current))
       setHistoryStatus('Word export started.')
     } catch { setHistoryStatus('Could not create the Word file. Try again or download a session backup.') }
     finally { setExporting(false) }
@@ -137,7 +138,7 @@ export default function ConversationPage() {
           <summary>Export, import or clear history</summary>
           <p>Saved in this browser. Clearing site data deletes your conversations.</p>
           <div className="chat-history-actions">
-            <button type="button" disabled={!thread || exporting} onClick={() => void exportWord()}>Download Word (.docx)</button>
+            <button type="button" disabled={!questions.length || !bible || exporting} onClick={() => void exportWord()}>Download Word (.docx)</button>
             <button type="button" disabled={!thread} onClick={() => exportBackup(false)}>Download this session</button>
             <button type="button" disabled={!threads.length} onClick={() => exportBackup(true)}>Download all sessions</button>
             <label>Import session backup <input aria-label="Import session backup" type="file" accept=".json,application/json" onChange={event => void importBackup(event)} /></label>
@@ -147,7 +148,7 @@ export default function ConversationPage() {
         {historyStatus && <p role="status">{historyStatus}</p>}
       </section>
       {!questions.length && <div className="chat-start"><h1>Ask a question</h1><p>Explore Scripture and follow the citations. Answers come from the reviewed local collection.</p></div>}
-      {questions.length > 0 && <div className="conversation-column">
+      {questions.length > 0 && <div className="conversation-column" ref={transcript}>
         <h1 className="sr-only">Scripture research conversation</h1>
         {questions.map((question, index) => <section key={index} className="conversation-turn">
           <p className="research-bubble">{question}</p>
@@ -157,7 +158,7 @@ export default function ConversationPage() {
                 <h2>{section.heading}</h2>{section.text && <p>{section.text}</p>}{section.attribution && <p><a className="citation-button" href={section.attribution.url}>{section.attribution.label}</a></p>}
                 {section.citations.map(citation => <figure key={labelFor(citation)}>
                   <PassageQuote bible={bible} citation={citation} onWord={group => setPanel({ citation, group })} />
-                  <figcaption><button className="citation-button" onClick={() => setPanel({ citation })}>{labelFor(citation)}</button> · {bible.edition}</figcaption>
+                  <figcaption><button className="citation-button" data-export-href={'/reader?' + new URLSearchParams({ book: citation.book, chapter: String(citation.chapter), verse: citation.verse, translation: bible.translationId })} onClick={() => setPanel({ citation })}>{labelFor(citation)}</button> · {bible.edition}</figcaption>
                 </figure>)}
               </section>)}
               <button className="citation-button" onClick={() => void copy(index)}>Copy response</button>
