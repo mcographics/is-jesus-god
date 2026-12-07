@@ -39,3 +39,16 @@ test('search all imported translations, then open and reload an exact edition ci
   await page.getByRole('link', { name: /Back to answer/ }).click()
   await expect(page.locator('.conversation-turn')).toContainText('Who is Yahweh?')
 })
+
+test('compare shows the same selected verse side by side in two editions', async ({ page }) => {
+  await page.goto('/ask?q=Who%20is%20Yahweh%3F')
+  await page.getByText('Search Bible translations', { exact: true }).click()
+  await page.getByLabel('Verse to compare').selectOption('Exodus 3:15')
+  await page.getByLabel('Second translation').selectOption('asv')
+  await page.getByRole('button', { name: 'Compare', exact: true }).click()
+  const panel = page.getByRole('region', { name: 'Translation comparison' })
+  await expect(panel.getByRole('heading', { name: 'Exodus 3:15 across translations' })).toBeVisible()
+  await expect(panel.getByRole('article').first()).toContainText('The LORD')
+  await expect(panel.getByRole('article').nth(1)).toContainText('Jehovah')
+  await expect(panel.getByRole('link', { name: 'Read ASV in context' })).toHaveAttribute('href', /book=Exodus&chapter=3&verse=15.*translation=asv/)
+})

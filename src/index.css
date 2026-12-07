@@ -786,3 +786,11 @@ html:has(.reader-page) { scroll-behavior: auto; }
 .translation-matches figure { margin: 8px 0 14px; border-left: 2px solid var(--accent); padding-left: 12px; }
 .translation-matches blockquote { margin: 0 0 5px; line-height: 1.55; }
 .translation-matches figcaption a { color: #93c5fd; text-decoration: underline; font-size: 14px; }
+
+.translation-compare { padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--line); }
+.translation-compare h2 { font-size: 17px; margin-bottom: 8px; }
+.translation-compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr)); gap: 10px; }
+.translation-compare-grid article { border: 1px solid var(--line); border-radius: 9px; background: var(--surface-raised); padding: 12px; min-width: 0; }
+.translation-compare-grid h3 { font-size: 14px; margin: 0 0 6px; }
+.translation-compare-grid blockquote { margin: 0 0 8px; line-height: 1.55; }
+.translation-compare-grid a { color: #93c5fd; }
