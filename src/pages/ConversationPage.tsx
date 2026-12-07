@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ChangeEvent 
 import { Link, useSearchParams } from 'react-router-dom'
 import { labelFor, loadBible, quoteFor, synthesize, type BibleDataset, type Citation } from '../lib/research'
 import ResearchPanel, { PassageQuote } from './ResearchPanel'
+import TranslationSearch from './TranslationSearch'
 
 import { activeThreadId, clearThreads, makeBackup, mergeBackup, newThreadId, readBackup, readThreads, setActiveThread, storageKey, writeThreads, type Thread } from '../lib/conversations'
 import { downloadFile, makeWordTranscript } from '../lib/conversationExports'
@@ -166,6 +167,7 @@ export default function ConversationPage() {
         </section>)}
         <p role="status">{copyStatus}</p>
       </div>}
+      {questions.length > 0 && <TranslationSearch key={selectedId + ':' + questions.length + ':' + questions.at(-1)} query={questions.at(-1)!} />}
       <div className="chat-composer">
         <form className="ask-form" onSubmit={submit} role="search">
           <input type="search" aria-label="Ask a question" value={input} onChange={event => setInput(event.target.value)} placeholder={questions.length ? 'Ask a follow-up…' : 'Ask about Scripture…'} required />

@@ -5,7 +5,7 @@ A dark, conversation-first Scripture research application with a standalone Bibl
 ## What is included
 
 - **Welcome and history:** Enter opens a welcome panel with browser-only data guidance. The top navigation includes a starter Early Church History timeline with primary-source readings.
-- **Ask:** a natural-language interface backed by a local, reviewed answer and Scripture collection. Answers distinguish source wording, Christian traditions, and this project's Christian reading.
+- **Ask:** a natural-language interface backed by a local, reviewed answer and Scripture collection. Ask indexes the available local verses for references, phrases, and names. An optional comparison searches all registered editions, with no external query calls. Answers distinguish source wording, Christian traditions, and this project's Christian reading.
 - **Bible Reader:** 14 separately attributed English editions, including KJV as the default. Book, chapter, verse search, translation switching, contextual cross-references, and passage links are supported.
 - **Word study:** subtle interactive highlights only for the reviewed English alignments in Deuteronomy 6:4 and John 1:1. Hover or keyboard focus previews a verified Strong entry; click or tap opens the detailed study panel.
 - **Original texts:** BHSA Hebrew and N1904 Greek records, with N1904 Strong-number occurrences. English alignments are not inferred across translations.

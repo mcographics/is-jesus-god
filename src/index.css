@@ -773,3 +773,16 @@ html:has(.reader-page) { scroll-behavior: auto; }
 @media (max-width: 760px) {
   .word-study-panel { inset: 50% auto auto 50%; transform: translate(-50%, -50%); }
 }
+
+.translation-search { width: min(100%, 760px); margin: 0 auto 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 12px 16px; }
+.translation-search summary { color: #ffabad; cursor: pointer; }
+.translation-search p { color: var(--muted); }
+.translation-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.translation-controls label { min-width: 0; max-width: 100%; display: grid; gap: 6px; }
+.translation-controls select { padding: 8px; max-width: 100%; background: var(--surface-raised); color: var(--text); border: 1px solid var(--line); border-radius: 7px; }
+.translation-matches { display: grid; gap: 8px; }
+.translation-matches section { border-top: 1px solid var(--line); }
+.translation-matches h2 { margin-bottom: 3px; font-size: 15px; }
+.translation-matches figure { margin: 8px 0 14px; border-left: 2px solid var(--accent); padding-left: 12px; }
+.translation-matches blockquote { margin: 0 0 5px; line-height: 1.55; }
+.translation-matches figcaption a { color: #93c5fd; text-decoration: underline; font-size: 14px; }

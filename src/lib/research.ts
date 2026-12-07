@@ -3,6 +3,7 @@ import webpUrl from '../data/webp-bible.json?url'
 import asvUrl from '../data/asv-bible.json?url'
 import { scriptureSources } from '../data/sources'
 import { answerQuestion, normalizeQuery } from './search'
+import { queryVerseIndex, scriptureNameStudy } from './verseIndex'
 
 export type BibleVerse = { number: string; text: string; status?: 'omitted'; notes?: string[]; headings?: string[] }
 export type BibleChapter = { number: number; verses: BibleVerse[] }
@@ -41,6 +42,8 @@ export function loadBible(edition: Edition = 'webp') {
   return request
 }
 
+export function releaseBible(edition: Edition) { cache.delete(edition) }
+
 export function chapterFor(bible: BibleDataset, citation: Citation) {
   return bible.books.find(book => book.name === citation.book)?.chapters.find(chapter => chapter.number === citation.chapter)
 }
@@ -68,7 +71,6 @@ const concepts = [
   { terms: /\b(pray\w*|lords prayer)\b/, heading: 'How Jesus teaches his disciples to pray', text: 'Jesus teaches his disciples to pray to the Father. The prayer includes requests for daily provision, forgiveness, and deliverance.', refs: [['Matthew', 6, '9'], ['Matthew', 6, '11'], ['Matthew', 6, '12'], ['Matthew', 6, '13']] as const },
   { terms: /\b(forgive\w*|forgiveness)\b/, heading: 'Forgiveness in Jesus’ teaching', text: 'Jesus connects asking God for forgiveness with forgiving others. In Matthew 18, he answers Peter’s question about forgiving a brother or sister repeatedly.', refs: [['Matthew', 6, '12'], ['Matthew', 6, '14'], ['Matthew', 18, '21'], ['Matthew', 18, '22']] as const },
 ]
-const stop = new Set('what why how who when where does did says say tell about with that this from have verse verses bible scripture please explain meaning mean jesus god christ'.split(' '))
 
 export function findPassageReferences(bible: BibleDataset, question: string): Citation[] {
   const normalized = normalizeQuery(question)
@@ -97,6 +99,11 @@ export function synthesize(bible: BibleDataset, question: string, previous = '')
     const earlier = verified(findPassageReferences(bible, previous))
     if (earlier.length) return [{ heading: 'Passage from your previous question', text: 'Open the reference to read the surrounding verses and related passages.', citations: earlier }]
   }
+  const nameStudy = scriptureNameStudy(question)
+  if (nameStudy) {
+    const citations = verified(nameStudy.citations)
+    if (citations.length) return [{ ...nameStudy, citations }]
+  }
   const reviewed = answerQuestion(question)
   if (reviewed.answer) {
     return [{ heading: reviewed.answer.title, text: reviewed.answer.sourceReading, citations: verified(reviewed.sources.map(source => ({ book: source.book, chapter: source.chapter, verse: String(source.verse) }))) },
@@ -109,18 +116,7 @@ export function synthesize(bible: BibleDataset, question: string, previous = '')
     heading: concept.heading, text: concept.text,
     citations: verified(concept.refs.map(([book, chapter, verse]) => ({ book, chapter, verse }))),
   }))
-  const keywords = (value: string) => value.split(' ').filter(word => word.length > 3 && !stop.has(word))
-  const currentTerms = keywords(normalized)
-  const terms = [...new Set(currentTerms.length || !followUp ? currentTerms : keywords(normalizeQuery(previous)))]
-  if (!terms.length) return []
-  const ranked: { citation: Citation; score: number }[] = []
-  for (const book of bible.books) for (const chapter of book.chapters) for (const verse of chapter.verses) {
-    if (!verse.text || verse.status === 'omitted') continue
-    const words = new Set(normalizeQuery(verse.text).split(' '))
-    const score = terms.filter(term => words.has(term)).length
-    if (score >= Math.min(2, terms.length)) ranked.push({ citation: { book: book.name, chapter: chapter.number, verse: verse.number }, score })
-  }
-  ranked.sort((a, b) => b.score - a.score)
-  return ranked.length ? [{ heading: 'Relevant Scripture', text: 'These passages match terms in your question. Read their context before drawing a conclusion.', citations: ranked.slice(0, 4).map(entry => entry.citation) }] : []
+  const matches = queryVerseIndex(bible, question, 4)
+  const citations = matches.length || !followUp ? matches : queryVerseIndex(bible, previous, 4)
+  return citations.length ? [{ heading: 'Relevant Scripture', text: 'These passages match terms in your question. Read their context before drawing a conclusion.', citations }] : []
 }
-

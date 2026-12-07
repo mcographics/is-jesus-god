@@ -1,0 +1,41 @@
+import { expect, test } from '@playwright/test'
+
+test('names, exact phrases, and invalid references have distinct Scripture results', async ({ page }) => {
+  await page.goto('/ask')
+  const input = page.getByRole('searchbox')
+  for (const question of ['Who is Yahweh?', 'Who is I AM?']) {
+    await input.fill(question)
+    await input.press('Enter')
+    const answer = page.locator('.conversation-turn').last()
+    await expect(answer.getByRole('button', { name: 'Exodus 3:14', exact: true })).toBeVisible()
+    if (question.includes('I AM')) await expect(answer.getByRole('button', { name: 'John 8:58', exact: true })).toBeVisible()
+  }
+  await input.fill('"God so loved the world"')
+  await input.press('Enter')
+  await expect(page.locator('.conversation-turn').last().getByRole('button', { name: 'John 3:16', exact: true })).toBeVisible()
+  await input.fill('John 8:99')
+  await input.press('Enter')
+  const answer = page.locator('.conversation-turn').last()
+  await expect(answer.getByText('The requested verse text is unavailable in this edition.')).toBeVisible()
+  await expect(answer.locator('figure')).toHaveCount(0)
+})
+
+test('search all imported translations, then open and reload an exact edition citation', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/ask?q=Who%20is%20Yahweh%3F')
+  await page.getByText('Search Bible translations', { exact: true }).click()
+  await page.getByRole('button', { name: 'Find verses', exact: true }).click()
+  await expect(page.getByText('Searched 14 of 14 editions.', { exact: true })).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByText(/Could not load:/)).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'KJV matching verses', exact: true })).toContainText('LORD God')
+  const asv = page.getByRole('region', { name: 'ASV matching verses', exact: true })
+  await expect(asv).toContainText('Jehovah')
+  await asv.getByRole('link', { name: 'Exodus 3:15 · ASV', exact: true }).click()
+  await expect(page).toHaveURL(/translation=asv/)
+  await expect(page.locator('[data-verse="15"]')).toHaveClass(/target-verse/)
+  await page.reload()
+  await expect(page.getByRole('combobox', { name: 'Choose translation' })).toHaveValue('asv')
+  await expect(page.locator('[data-verse="15"]')).toHaveClass(/target-verse/)
+  await page.getByRole('link', { name: /Back to answer/ }).click()
+  await expect(page.locator('.conversation-turn')).toContainText('Who is Yahweh?')
+})
