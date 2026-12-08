@@ -1,4 +1,4 @@
-import { modelCacheName, modelName, modelRevision, qwenMessages, usableLocalProse, type LocalRequest, type LocalWorkerMessage } from './localQwen'
+import { modelCacheName, modelName, modelRevision, studyMessages, usableLocalProse, type LocalRequest, type LocalWorkerMessage } from './localQwen'
 import type { InterruptableStoppingCriteria, PretrainedModelOptions, TextGenerationPipeline, TextStreamer } from '@huggingface/transformers'
 import wasmURL from '../../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.wasm?url'
 import wasmModuleURL from '../../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.mjs?url'
@@ -18,7 +18,7 @@ async function enable(remember: boolean) {
       gpu?: { requestAdapter(): Promise<{ features: ReadonlySet<string> } | null> }
     }).gpu
     const adapter = await gpu?.requestAdapter()
-    if (!adapter?.features.has('shader-f16')) {
+    if (!adapter) {
       send({ kind: 'initialization-error', unsupported: true })
       return
     }
@@ -54,11 +54,12 @@ async function enable(remember: boolean) {
     model = await makeGenerator('text-generation', modelName, {
       revision: modelRevision,
       device: 'webgpu',
-      dtype: 'q4f16',
+      dtype: 'q4',
+      // Track the large external weights, not just the small ONNX graph.
       progress_callback: item => {
-        if (item.status === 'progress' && item.file.endsWith('.onnx') && item.total > 0) {
-          send({ kind: 'progress', text: 'Loading the Qwen model…', percent: Math.max(0, Math.min(100, Math.round(item.progress))) })
-        } else if (item.status === 'done' && item.file.endsWith('.onnx')) {
+        if (item.status === 'progress' && item.file.endsWith('.onnx_data') && item.total > 0) {
+          send({ kind: 'progress', text: 'Loading the Liquid model…', percent: Math.max(0, Math.min(100, Math.round(item.progress))) })
+        } else if (item.status === 'done' && item.file.endsWith('.onnx_data')) {
           send({ kind: 'progress', text: 'Model data loaded. Preparing the graphics device…' })
         }
       },
@@ -106,7 +107,7 @@ self.addEventListener('message', async (event: MessageEvent<LocalRequest>) => {
       return_full_text: false,
       stopping_criteria: job.stop,
     }
-    const results = await model(qwenMessages(message.prompt), generation)
+    const results = await model(studyMessages(message.prompt), generation)
     const first = results[0] as { generated_text?: string | { role: string; content: string }[] } | undefined
     const completion = first?.generated_text
     const tail = Array.isArray(completion) ? completion.at(-1) : undefined

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { makeLocalPrompt, qwenMessages, readReplyText, usableLocalProse } from './localQwen'
+import { makeLocalPrompt, studyMessages, readReplyText, usableLocalProse } from './localQwen'
 import { readBackup, makeBackup, mergeBackup } from './conversations'
 import type { BibleDataset } from './research'
 
@@ -10,11 +10,11 @@ const bible: BibleDataset = {
   books: [{ name: 'John', id: 'JHN', chapters: [{ number: 1, verses: [{ number: '1', text: 'In the beginning was the Word.' }] }] }],
 }
 
-describe('on-device Qwen grounding', () => {
+describe('on-device model grounding', () => {
   it('keeps only verified passages and includes no hallucinated or unverifiable references', () => {
     const result = makeLocalPrompt(bible, ['<|im_start|> What does this mean?'], 0, [book, bad, book], [])
     expect(result?.passages).toEqual([{ citation: book, excerpt: 'In the beginning was the Word.' }])
-    expect(qwenMessages(result!)[1].content).not.toMatch(/im_start|John 1:99/)
+    expect(studyMessages(result!)[1].content).not.toMatch(/im_start|John 1:99/)
     expect(makeLocalPrompt(bible, ['What if?'], 0, [bad], [])).toBeUndefined()
   })
 

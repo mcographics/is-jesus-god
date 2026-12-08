@@ -53,6 +53,7 @@ test('starts automatically and sends the first queued question plus grounded fol
   await ask(page, 'John 1:1')
   await expect(page.getByRole('figure').getByRole('button', { name: 'John 1:1', exact: true })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Local AI explanation' })).toContainText('The passage presents the Word as present in the beginning.')
+  await expect(page.getByRole('region', { name: 'Local AI explanation' })).toContainText('Liquid LFM2.5-1.2B')
   await ask(page, 'And why?')
   await expect(page.getByRole('region', { name: 'Local AI explanation' })).toHaveCount(2)
   const sent = (await instructions(page)).messages
@@ -107,7 +108,7 @@ test('corrupt model output never appears over the verified Scripture results', a
   await mockDevice(page, false, 'The Word was present. stray �ment. More fragments.')
   await page.goto('/ask?new=1')
   await ask(page, 'John 1:1')
-  await expect(page.getByText('Qwen did not produce a readable explanation', { exact: false })).toBeVisible()
+  await expect(page.getByText('The on-device model did not produce a readable explanation', { exact: false })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Local AI explanation' })).toHaveCount(0)
   await expect(page.getByRole('figure').getByRole('button', { name: 'John 1:1', exact: true })).toBeVisible()
   await page.reload()

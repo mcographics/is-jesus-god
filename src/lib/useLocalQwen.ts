@@ -73,7 +73,7 @@ export function useLocalQwen() {
           setState({ phase: 'ready' })
           if (data.stopped || current.cancelled) setNotice('Explanation stopped. Scripture results are unchanged.')
           else if (data.error) setNotice('The browser could not generate an explanation. Scripture results are unchanged. Try again, or test in Chrome or Edge.')
-          else if (!text) setNotice('Qwen did not produce a readable explanation. The verified Scripture results are still available.')
+          else if (!text) setNotice('The on-device model did not produce a readable explanation. The verified Scripture results are still available.')
         }
       }
       active.onerror = () => {

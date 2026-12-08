@@ -4,7 +4,7 @@ import { labelFor, loadBible, quoteFor, synthesize, type BibleDataset, type Cita
 import ResearchPanel, { PassageQuote } from './ResearchPanel'
 import TranslationSearch from './TranslationSearch'
 import './LocalQwenControls.css'
-import { makeLocalPrompt, readReplyText, type LocalReply } from '../lib/localQwen'
+import { makeLocalPrompt, modelLabel, readReplyText, type LocalReply } from '../lib/localQwen'
 import { useSharedQwen } from '../lib/localQwenContext'
 import { isStudyLink } from '../lib/studyGrounding'
 import { requestStudyEvidence } from '../lib/studyGroundingClient'
@@ -82,8 +82,8 @@ export default function ConversationPage() {
           retrieved.exactScope ? [] : previous, replies, retrieved.evidence)
       if (!prompt) {
         setAiNote('incomplete' in retrieved && retrieved.incomplete
-          ? 'Qwen did not run because the requested study sources could not load on this device. Try Bible search instead.'
-          : 'Qwen did not run because search did not find supporting Scripture or study sources for that question.')
+          ? 'Local AI did not run because the requested study sources could not load on this device. Try Bible search instead.'
+          : 'Local AI did not run because search did not find supporting Scripture or study sources for that question.')
         return
       }
       const text = await ai.generate(prompt)
@@ -93,7 +93,7 @@ export default function ConversationPage() {
       if (!latest || latest.questions[turn] !== localQuestions[turn]) return
       persist(live.map(item => item.id === id ? {
         ...item, aiReplies: { ...item.aiReplies, [turn]: {
-          text, citations: prompt.passages.map(passage => passage.citation),
+          text, model: modelLabel, citations: prompt.passages.map(passage => passage.citation),
           ...(prompt.study?.length ? { sources: prompt.study.map(study => study.source) } : {}),
         } },
       } : item), id)
@@ -226,7 +226,7 @@ export default function ConversationPage() {
     const reply = thread?.aiReplies?.[index]
     const explanation = reply?.text && readReplyText(reply.text)
     const sourceNames = reply?.sources?.filter(isStudyLink).map(study => study.title).join('; ')
-    const aiText = explanation ? '\n\nLocal AI explanation (Qwen):\n' + explanation + (sourceNames ? '\nStudy sources: ' + sourceNames : '') : ''
+    const aiText = explanation ? '\n\nLocal AI explanation' + (reply?.model === modelLabel ? ' (' + modelLabel + ')' : '') + ':\n' + explanation + (sourceNames ? '\nStudy sources: ' + sourceNames : '') : ''
     try { await navigator.clipboard.writeText(text + aiText); setCopyStatus('Response copied.') }
     catch { setCopyStatus('Copy failed. You can select and copy the response text.') }
   }
@@ -275,7 +275,7 @@ export default function ConversationPage() {
               <button className="citation-button" onClick={() => void copy(index)}>Copy response</button>
             </> : <p>I couldn’t find enough Scripture evidence to answer this. Try a passage reference or a more specific biblical term.</p>}
           {explanation && reply && bible && <section className="local-ai-response" aria-label="Local AI explanation">
-            <h2>Local AI explanation · Qwen</h2>
+            <h2>Local AI explanation{reply.model === modelLabel ? ' · ' + modelLabel : ''}</h2>
             <p>{explanation}</p>
             {!!reply.citations.length && <p>Verified passages used: {reply.citations.filter(citation => quoteFor(bible, citation)).map((citation, i) => <span key={labelFor(citation)}>
               {i ? ' · ' : ''}<button type="button" className="citation-button" data-export-href={'/reader?' + new URLSearchParams({
@@ -292,8 +292,8 @@ export default function ConversationPage() {
             <p role="status">Finding on-device study sources… <button type="button" className="citation-button" onClick={() => aiTarget.current?.controller.abort()}>Cancel source search</button></p>}
           {pendingTurn?.threadId === selectedId && pendingTurn?.index === index && (ai.state.phase === 'writing' || ai.state.phase === 'stopping') &&
             <><p role="status">{ai.state.phase === 'writing' && ai.state.tokens
-              ? 'Qwen is writing on this device…' : 'Working on the on-device explanation…'} <button type="button" className="citation-button" onClick={ai.stop} disabled={ai.state.phase === 'stopping'}>Stop</button></p>{ai.state.phase === 'writing' && ai.state.draft &&
-              <aside className="local-ai-response" aria-label="Draft local AI explanation"><strong>Draft AI explanation · Qwen</strong><p>{ai.state.draft}</p></aside>}</>}
+              ? 'Writing on this device…' : 'Working on the on-device explanation…'} <button type="button" className="citation-button" onClick={ai.stop} disabled={ai.state.phase === 'stopping'}>Stop</button></p>{ai.state.phase === 'writing' && ai.state.draft &&
+              <aside className="local-ai-response" aria-label="Draft local AI explanation"><strong>Draft AI explanation · {modelLabel}</strong><p>{ai.state.draft}</p></aside>}</>}
         </section>})}
         <p role="status">{copyStatus}</p>
       </div>}
