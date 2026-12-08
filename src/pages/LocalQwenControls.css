@@ -1,0 +1,8 @@
+.local-qwen { border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin: 0 auto 18px; width: min(100%, 760px); background: var(--surface); }
+.local-qwen summary { color: #ffabad; cursor: pointer; }
+.local-qwen p { color: var(--muted); }
+.local-qwen progress { display: block; width: min(280px, 100%); margin-top: 8px; accent-color: var(--accent); }
+.local-qwen-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.local-qwen-remember { display: flex; align-items: center; gap: 8px; }
+.local-ai-response { border: 1px solid var(--line); border-radius: 9px; padding: 12px; margin: 12px 0; overflow-wrap: anywhere; }
+.local-ai-response p { white-space: pre-line; }

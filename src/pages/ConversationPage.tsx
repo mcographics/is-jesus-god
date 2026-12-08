@@ -3,6 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { labelFor, loadBible, quoteFor, synthesize, type BibleDataset, type Citation } from '../lib/research'
 import ResearchPanel, { PassageQuote } from './ResearchPanel'
 import TranslationSearch from './TranslationSearch'
+import LocalQwenControls from './LocalQwenControls'
+import { makeLocalPrompt, readReplyText, type LocalReply } from '../lib/localQwen'
+import { useLocalQwen } from '../lib/useLocalQwen'
 
 import { activeThreadId, clearThreads, makeBackup, mergeBackup, newThreadId, readBackup, readThreads, setActiveThread, storageKey, writeThreads, type Thread } from '../lib/conversations'
 import { downloadFile, makeWordTranscript } from '../lib/conversationExports'
@@ -16,6 +19,11 @@ export default function ConversationPage() {
   const [copyStatus, setCopyStatus] = useState('')
   const [historyStatus, setHistoryStatus] = useState('')
   const [exporting, setExporting] = useState(false)
+  const ai = useLocalQwen()
+  const [pendingTurn, setPendingTurn] = useState<{ threadId: string; index: number }>()
+  const { stop: stopLocalAI } = ai
+  const [aiNote, setAiNote] = useState('')
+  const aiTarget = useRef<{ threadId: string; index: number } | undefined>(undefined)
   const transcript = useRef<HTMLDivElement>(null)
   const [panel, setPanel] = useState<{ citation: Citation; group?: string }>()
   const query = params.get('q')?.trim()
@@ -23,6 +31,48 @@ export default function ConversationPage() {
   const thread = threads.find(item => item.id === selectedId)
   const questions = useMemo(() => thread?.questions ?? (query ? [query] : []), [thread, query])
   const answers = useMemo(() => bible ? questions.map((question, index) => synthesize(bible, question, questions[index - 1])) : [], [bible, questions])
+
+  const current = useRef({ selectedId, threads })
+  useEffect(() => { current.current = { selectedId, threads } }, [selectedId, threads])
+  useEffect(() => {
+    if (aiTarget.current && aiTarget.current.threadId !== selectedId) {
+      aiTarget.current = undefined
+      stopLocalAI()
+    }
+  }, [selectedId, stopLocalAI])
+
+  async function startExplanation(id: string, localQuestions: string[], turn: number, replies?: Record<string, LocalReply>) {
+    if (ai.state.phase !== 'ready' || aiTarget.current) return
+    const target = { threadId: id, index: turn }
+    aiTarget.current = target
+    setPendingTurn(target)
+    setAiNote('')
+    try {
+      const source = bible ?? await loadBible()
+      if (aiTarget.current !== target) return
+      const requested = synthesize(source, localQuestions[turn], localQuestions[turn - 1])
+      const citations = requested.flatMap(section => section.citations)
+      // A source-limited refusal is not eligible for AI, even when there are earlier verses.
+      const previous = turn > 0 && !requested.some(section => section.heading === 'Evidence limits')
+        ? synthesize(source, localQuestions[turn - 1], localQuestions[turn - 2]).flatMap(section => section.citations)
+        : []
+      const prompt = makeLocalPrompt(source, localQuestions, turn, citations, previous, replies)
+      if (!prompt) { setAiNote('Qwen did not run because search did not find supporting Scripture for that question.'); return }
+      const text = await ai.generate(prompt)
+      if (!text || aiTarget.current !== target || current.current.selectedId !== id) return
+      const live = current.current.threads
+      const latest = live.find(item => item.id === id)
+      if (!latest || latest.questions[turn] !== localQuestions[turn]) return
+      persist(live.map(item => item.id === id ? {
+        ...item, aiReplies: { ...item.aiReplies, [turn]: { text, citations: prompt.passages.map(passage => passage.citation) } },
+      } : item), id)
+    } catch {
+      if (aiTarget.current === target) setAiNote('Could not load verified passages for Local AI. Scripture search is still available.')
+    } finally {
+      if (aiTarget.current === target) aiTarget.current = undefined
+      setPendingTurn(active => active === target ? undefined : active)
+    }
+  }
 
   useEffect(() => {
     if (!questions.length) return
@@ -43,6 +93,7 @@ export default function ConversationPage() {
     setInput('')
     setPanel(undefined)
     setCopyStatus('')
+    setAiNote('')
     setParams({ new: '1' })
   }
 
@@ -50,6 +101,7 @@ export default function ConversationPage() {
     setInput('')
     setPanel(undefined)
     setCopyStatus('')
+    setAiNote('')
     try { setActiveThread(id) } catch { /* Private mode may block persistence. */ }
     setParams({ conversation: id })
   }
@@ -111,18 +163,33 @@ export default function ConversationPage() {
     const question = input.trim()
     if (!question) return
     const id = thread?.id ?? newThreadId()
-    const updated = [{ id, questions: [...questions, question] }, ...threads.filter(item => item.id !== id)]
+    const localQuestions = [...questions, question]
+    const updated = [{ id, questions: localQuestions, aiReplies: thread?.aiReplies }, ...threads.filter(item => item.id !== id)]
     persist(updated, id)
     setInput('')
     setCopyStatus('')
     setParams({ conversation: id })
+    setAiNote('')
+    if (ai.state.phase === 'ready') void startExplanation(id, localQuestions, questions.length, thread?.aiReplies)
     requestAnimationFrame(() => document.querySelector('.chat-composer')?.scrollIntoView({ block: 'end' }))
+  }
+
+  function explain(index: number) {
+    if (ai.state.phase !== 'ready') return
+    const id = thread?.id ?? newThreadId()
+    if (!thread) {
+      persist([{ id, questions }, ...threads], id)
+      setParams({ conversation: id })
+    }
+    void startExplanation(id, questions, index, thread?.aiReplies)
   }
 
   async function copy(index: number) {
     if (!bible) return
     const text = answers[index].map(section => [section.heading, section.text, ...section.citations.map(citation => `${labelFor(citation)} (${bible.edition}): ${quoteFor(bible, citation)}`)].filter(Boolean).join('\n')).join('\n\n')
-    try { await navigator.clipboard.writeText(text); setCopyStatus('Response copied.') }
+    const draft = thread?.aiReplies?.[index]?.text
+    const explanation = draft && readReplyText(draft)
+    try { await navigator.clipboard.writeText(text + (explanation ? '\n\nLocal AI explanation (Qwen):\n' + explanation : '')); setCopyStatus('Response copied.') }
     catch { setCopyStatus('Copy failed. You can select and copy the response text.') }
   }
 
@@ -148,10 +215,15 @@ export default function ConversationPage() {
         </details>
         {historyStatus && <p role="status">{historyStatus}</p>}
       </section>
+      <LocalQwenControls ai={ai} />
+      {aiNote && <p role="status" className="local-qwen">{aiNote}</p>}
       {!questions.length && <div className="chat-start"><h1>Ask a question</h1><p>Explore Scripture and follow the citations. Answers come from the reviewed local collection.</p></div>}
       {questions.length > 0 && <div className="conversation-column" ref={transcript}>
         <h1 className="sr-only">Scripture research conversation</h1>
-        {questions.map((question, index) => <section key={index} className="conversation-turn">
+        {questions.map((question, index) => {
+          const reply = thread?.aiReplies?.[index]
+          const explanation = reply && readReplyText(reply.text)
+          return <section key={index} className="conversation-turn">
           <p className="research-bubble">{question}</p>
           {error ? <p role="alert">The Scripture dataset could not load. Reload to try again.</p> : !bible ? <p role="status">Finding Scripture…</p> :
             answers[index].length ? <>
@@ -164,7 +236,19 @@ export default function ConversationPage() {
               </section>)}
               <button className="citation-button" onClick={() => void copy(index)}>Copy response</button>
             </> : <p>I couldn’t find enough Scripture evidence to answer this. Try a passage reference or a more specific biblical term.</p>}
-        </section>)}
+          {explanation && reply && bible && <section className="local-ai-response" aria-label="Local AI explanation">
+            <h2>Local AI explanation · Qwen</h2>
+            <p>{explanation}</p>
+            <p>Verified passages used: {reply.citations.filter(citation => quoteFor(bible, citation)).map((citation, i) => <span key={labelFor(citation)}>
+              {i ? ' · ' : ''}<button type="button" className="citation-button" data-export-href={'/reader?' + new URLSearchParams({
+                book: citation.book, chapter: String(citation.chapter), verse: citation.verse, translation: bible.translationId,
+              })} onClick={() => setPanel({ citation })}>{labelFor(citation)}</button>
+            </span>)}</p>
+          </section>}
+          {!explanation && index === questions.length - 1 && ai.state.phase === 'ready' && <button type="button" className="citation-button" onClick={() => explain(index)}>Explain with local AI</button>}
+          {pendingTurn?.threadId === selectedId && pendingTurn?.index === index && (ai.state.phase === 'writing' || ai.state.phase === 'stopping') &&
+            <p role="status">Working on the on-device explanation… <button type="button" className="citation-button" onClick={ai.stop} disabled={ai.state.phase === 'stopping'}>Stop</button></p>}
+        </section>})}
         <p role="status">{copyStatus}</p>
       </div>}
       {questions.length > 0 && <TranslationSearch key={selectedId + ':' + questions.length + ':' + questions.at(-1)} query={questions.at(-1)!} answerEdition={bible?.translationId ?? 'webp'} citations={answers.at(-1)?.flatMap(answer => answer.citations) ?? []} />}

@@ -1,13 +1,19 @@
-export type Thread = { id: string; questions: string[] }
+import type { LocalReply } from './localQwen'
+
+export type Thread = { id: string; questions: string[]; aiReplies?: Record<string, LocalReply> }
 export const storageKey = 'scripture-conversations-v1'
 const activeKey = 'scripture-active-conversation-v1'
 const backupFormat = 'is-jesus-god-conversations'
 
 function isThread(value: unknown): value is Thread {
   if (!value || typeof value !== 'object') return false
-  const { id, questions } = value as Partial<Thread>
+  const { id, questions, aiReplies } = value as Partial<Thread>
   return typeof id === 'string' && /^[\w-]{1,100}$/.test(id) && Array.isArray(questions)
     && questions.length > 0 && questions.every(question => typeof question === 'string' && question.trim().length > 0)
+    && (aiReplies === undefined || (aiReplies && typeof aiReplies === 'object' && !Array.isArray(aiReplies) &&
+      Object.entries(aiReplies).every(([key, reply]) => /^(0|[1-9]\d*)$/.test(key) && Number(key) < questions.length &&
+        !!reply && typeof reply.text === 'string' && reply.text.length <= 1200 && Array.isArray(reply.citations) && reply.citations.length <= 5 &&
+        reply.citations.every(ref => ref && typeof ref.book === 'string' && Number.isInteger(ref.chapter) && typeof ref.verse === 'string'))))
 }
 
 export function readThreads(): Thread[] {
@@ -57,10 +63,10 @@ export function mergeBackup(current: Thread[], backup: ReturnType<typeof readBac
   let activeId = backup.activeId
   for (const thread of backup.threads) {
     const existing = merged.find(item => item.id === thread.id)
-    if (existing && JSON.stringify(existing.questions) === JSON.stringify(thread.questions)) continue
+    if (existing && JSON.stringify(existing.questions) === JSON.stringify(thread.questions) && JSON.stringify(existing.aiReplies ?? {}) === JSON.stringify(thread.aiReplies ?? {})) continue
     const id = existing ? getId() : thread.id
     if (thread.id === activeId) activeId = id
-    merged.unshift({ id, questions: thread.questions })
+    merged.unshift({ ...thread, id })
   }
   return { threads: merged, activeId }
 }

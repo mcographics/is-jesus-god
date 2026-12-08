@@ -14,6 +14,8 @@ test('the small footer links to credits, terms, privacy, and optional PayPal sup
   await footer.getByRole('link', { name: 'Privacy Policy' }).click()
   await page.reload()
   await expect(page.getByText('GitHub says it logs visitors’ IP addresses', { exact: false })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Optional browser AI' })).toBeVisible()
+  await expect(page.getByText('do not receive the text of your questions', { exact: false })).toBeVisible()
   await footer.getByRole('link', { name: 'Help keep this site free' }).click()
   await expect(page.getByRole('heading', { name: 'Help keep this site free' })).toBeVisible()
   await expect(page.getByText('Giving does not unlock features', { exact: false })).toBeVisible()
