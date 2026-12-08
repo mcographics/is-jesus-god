@@ -15,7 +15,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@huggingface/transformers": "3.8.1",
+    "@huggingface/transformers": "4.3.2",
     "docx": "^9.16.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

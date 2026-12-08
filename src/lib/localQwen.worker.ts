@@ -1,7 +1,7 @@
 import { modelCacheName, modelName, modelRevision, studyMessages, usableLocalProse, type LocalRequest, type LocalWorkerMessage, type ModelStartupStage } from './localQwen'
 import type { InterruptableStoppingCriteria, PretrainedModelOptions, TextGenerationPipeline, TextStreamer } from '@huggingface/transformers'
-import wasmURL from '../../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.wasm?url'
-import wasmModuleURL from '../../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.mjs?url'
+import wasmURL from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.wasm?url'
+import wasmModuleURL from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.mjs?url'
 
 let model: TextGenerationPipeline | undefined
 let criteria: typeof InterruptableStoppingCriteria | undefined
@@ -59,7 +59,7 @@ async function enable(remember: boolean) {
       device: 'webgpu',
       dtype: 'q4',
       // Bind the pinned external tensor file explicitly. The implicit loader in
-      // Transformers.js 3.8.1 can leave the initialization promise pending on a failed fetch.
+      // older Transformers.js builds can leave the initialization promise pending on a failed fetch.
       use_external_data_format: false,
       session_options: { externalData: [{ path: 'model_q4.onnx_data', data: 'onnx/model_q4.onnx_data' }] },
       // Track the large external weights, not just the small ONNX graph.
