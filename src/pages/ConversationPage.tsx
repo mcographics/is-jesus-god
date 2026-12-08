@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ChangeEvent } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type FormEvent, type ChangeEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { labelFor, loadBible, quoteFor, synthesize, type BibleDataset, type Citation } from '../lib/research'
 import ResearchPanel, { PassageQuote } from './ResearchPanel'
 import TranslationSearch from './TranslationSearch'
-import LocalQwenControls from './LocalQwenControls'
+import './LocalQwenControls.css'
 import { makeLocalPrompt, readReplyText, type LocalReply } from '../lib/localQwen'
 import { useSharedQwen } from '../lib/localQwenContext'
 import { isStudyLink } from '../lib/studyGrounding'
@@ -23,7 +23,14 @@ export default function ConversationPage() {
   const [exporting, setExporting] = useState(false)
   const ai = useSharedQwen()
   const [pendingTurn, setPendingTurn] = useState<{ threadId: string; index: number }>()
-  const { stop: stopLocalAI } = ai
+  const { stop: stopLocalAI, enable: enableLocalAI } = ai
+  const [queued, setQueued] = useState<{ id: string; index: number }>()
+  useEffect(() => {
+    let remember = false
+    try { remember = localStorage.getItem('ijg-remember-qwen-model') === 'yes' } catch { /* Use transient loading. */ }
+    const startup = window.setTimeout(() => enableLocalAI(remember), 0)
+    return () => window.clearTimeout(startup)
+  }, [enableLocalAI])
   useEffect(() => () => { stopLocalAI() }, [stopLocalAI])
   const [aiNote, setAiNote] = useState('')
   const aiTarget = useRef<{ threadId: string; index: number; controller: AbortController } | undefined>(undefined)
@@ -113,7 +120,20 @@ export default function ConversationPage() {
     return () => window.removeEventListener('storage', syncHistory)
   }, [])
 
+  // Only newly submitted questions are eligible; opening history never runs the model.
+  const runQueued = useEffectEvent(() => {
+    if (!queued || !thread || queued.id !== thread.id || ai.state.phase !== 'ready' || pendingTurn) return
+    setQueued(undefined)
+    void startExplanation(thread.id, thread.questions, queued.index, thread.aiReplies)
+  })
+  useEffect(() => {
+    if (!queued || ai.state.phase !== 'ready' || pendingTurn) return
+    const task = window.setTimeout(() => runQueued(), 0)
+    return () => window.clearTimeout(task)
+  }, [queued, thread, ai.state.phase, pendingTurn])
+
   function newQuestion() {
+    setQueued(undefined)
     setInput('')
     setPanel(undefined)
     setCopyStatus('')
@@ -122,6 +142,7 @@ export default function ConversationPage() {
   }
 
   function openThread(id: string) {
+    setQueued(undefined)
     setInput('')
     setPanel(undefined)
     setCopyStatus('')
@@ -194,18 +215,9 @@ export default function ConversationPage() {
     setCopyStatus('')
     setParams({ conversation: id })
     setAiNote('')
-    if (ai.state.phase === 'ready') void startExplanation(id, localQuestions, questions.length, thread?.aiReplies)
+    if (ai.state.phase === 'disabled' || ai.state.phase === 'error') enableLocalAI(false)
+    setQueued({ id, index: questions.length })
     requestAnimationFrame(() => document.querySelector('.chat-composer')?.scrollIntoView({ block: 'end' }))
-  }
-
-  function explain(index: number) {
-    if (ai.state.phase !== 'ready') return
-    const id = thread?.id ?? newThreadId()
-    if (!thread) {
-      persist([{ id, questions }, ...threads], id)
-      setParams({ conversation: id })
-    }
-    void startExplanation(id, questions, index, thread?.aiReplies)
   }
 
   async function copy(index: number) {
@@ -241,7 +253,7 @@ export default function ConversationPage() {
         </details>
         {historyStatus && <p role="status">{historyStatus}</p>}
       </section>
-      <LocalQwenControls ai={ai} />
+      {ai.notice && <p role="status" className="local-qwen">{ai.notice}</p>}
       {aiNote && <p role="status" className="local-qwen">{aiNote}</p>}
       {!questions.length && <div className="chat-start"><h1>Ask a question</h1><p>Explore Scripture and follow the citations. Answers come from the reviewed local collection.</p></div>}
       {questions.length > 0 && <div className="conversation-column" ref={transcript}>
@@ -274,7 +286,8 @@ export default function ConversationPage() {
               {i ? ' · ' : ''}<Link className="citation-button" to={study.href}>{study.title}</Link>
             </span>)}</p>}
           </section>}
-          {!explanation && index === questions.length - 1 && ai.state.phase === 'ready' && <button type="button" className="citation-button" onClick={() => explain(index)}>Explain with local AI</button>}
+          {queued?.id === selectedId && queued?.index === index && ai.state.phase === 'loading' &&
+            <p role="status">Preparing the on-device explanation…</p>}
           {pendingTurn?.threadId === selectedId && pendingTurn?.index === index && ai.state.phase === 'ready' &&
             <p role="status">Finding on-device study sources… <button type="button" className="citation-button" onClick={() => aiTarget.current?.controller.abort()}>Cancel source search</button></p>}
           {pendingTurn?.threadId === selectedId && pendingTurn?.index === index && (ai.state.phase === 'writing' || ai.state.phase === 'stopping') &&

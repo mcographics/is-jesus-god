@@ -24,10 +24,7 @@ async function localModel(page: Page) {
     } })
   })
   await page.goto('/ask?new=1')
-  const controls = page.locator('details.local-qwen')
-  await controls.locator('summary').click()
-  await controls.getByRole('button', { name: 'Enable local AI' }).click()
-  await expect(controls).toContainText('Qwen is ready')
+
 }
 
 async function ask(page: Page, question: string) {

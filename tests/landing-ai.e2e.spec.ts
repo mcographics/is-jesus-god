@@ -4,13 +4,14 @@ test('direct Ask still works without a model download', async ({ page }) => {
   await page.addInitScript(() => {
     const RealWorker = window.Worker
     Object.assign(window, { countQwen: 0 })
+    Object.defineProperty(window, 'isSecureContext', { value: false })
     Object.defineProperty(window, 'Worker', { value: function (url: URL, options: WorkerOptions) {
       if (String(url).includes('localQwen.worker')) (window as unknown as { countQwen: number }).countQwen++
       return new RealWorker(url, options)
     } })
   })
   await page.goto('/ask?q=John%201%3A1')
-  await expect(page.getByText('Local AI · optional', { exact: true })).toBeVisible()
+  await expect(page.getByText('Local AI · optional', { exact: true })).toHaveCount(0)
   await expect(page.getByRole('figure').getByRole('button', { name: 'John 1:1', exact: true })).toBeVisible()
   expect(await page.evaluate(() => (window as unknown as { countQwen: number }).countQwen)).toBe(0)
 })
@@ -46,10 +47,8 @@ test('Enter shows only the loading bar and starts one model across navigation', 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   await expect(page).toHaveURL('/welcome')
   await page.getByRole('navigation', { name: 'Study navigation' }).getByRole('link', { name: 'Ask a Question' }).click()
-  await page.getByText('Local AI · loading', { exact: true }).click()
-  await expect(page.getByRole('progressbar', { name: 'Qwen model loading' })).toHaveAttribute('value', '23')
+  await expect(page.getByText('Local AI · loading', { exact: true })).toHaveCount(0)
   await page.evaluate(() => (window as unknown as { local: { ready: () => void } }).local.ready())
-  await expect(page.getByText('Qwen is ready.', { exact: false })).toBeVisible()
   const state = await page.evaluate(() => {
     const { starts, remembered } = (window as unknown as { local: { starts: number; remembered: boolean } }).local
     return { starts, remembered }

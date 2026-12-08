@@ -43,7 +43,7 @@ export function useLocalQwen() {
     }, waitMs)
   }, [dispose])
 
-  function enable(remember: boolean) {
+  const enable = useCallback((remember: boolean) => {
     if (worker.current) return
     setNotice('')
     if (!window.isSecureContext || typeof Worker !== 'function' || !('gpu' in navigator)) {
@@ -83,7 +83,7 @@ export function useLocalQwen() {
       }
       active.postMessage({ kind: 'enable', remember } satisfies LocalRequest)
     } catch { dispose(); setState({ phase: 'error' }) }
-  }
+  }, [dispose, resetDeadline])
 
   function generate(prompt: LocalPrompt): Promise<string | undefined> {
     if (state.phase !== 'ready' || !worker.current || pending.current) return Promise.resolve(undefined)

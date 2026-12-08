@@ -92,7 +92,7 @@ export function synthesize(bible: BibleDataset, question: string, previous = '')
   const verified = (citations: Citation[]) => citations.filter(citation => quoteFor(bible, citation))
   if (explicit.length) return [{ heading: 'The requested passage', citations: verified(explicit), text: verified(explicit).length ? undefined : 'The requested verse text is unavailable in this edition.' }]
   const followUp = /^(and\b|what about\b|why\b|how so\b|can you explain\b)/.test(normalized)
-  if (/\b(qur\s?an|hadith|islam|manuscript dating|archaeology)\b/.test(normalized)) {
+  if (/\b(qur\s?an|hadith|islam(?:ic)?|muslims?|manuscript dating|archaeology)\b/.test(normalized)) {
     return [{ heading: 'Evidence limits', text: 'The available Scripture editions can support biblical study. This collection lacks the external primary sources needed to assess that comparison or historical claim.', citations: [] }]
   }
   if (followUp && /\b(that|it|this passage)\b/.test(normalized)) {

@@ -35,7 +35,7 @@ export function CreditsPage() {
       <li><a href="https://github.com/openscriptures/strongs">Strong’s dictionaries, Open Scriptures XML</a>: only the identified public-domain dictionary content is included. Other materials bundled with the sources are not covered by that statement.</li>
       <li><a href="https://www.openbible.info/labs/cross-references/">OpenBible.info cross-references</a>: verse relationships used in the Reader; see the source inventory for the snapshot and attribution.</li>
     </ul>
-    <h2>Optional on-device AI</h2>
+    <h2>On-device AI</h2>
     <p><a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct">Qwen2.5-0.5B-Instruct</a> (Apache 2.0) runs in the browser using <a href="https://huggingface.co/docs/transformers.js/index">Transformers.js</a> and the <a href="https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct">ONNX Community conversion</a>. Its explanations are separate from the cited Bible passages.</p>
     <p>Read the <a href={creditInventory}>full source inventory</a> for versions, attribution, and limitations.</p>
   </InformationPage>
@@ -44,7 +44,7 @@ export function CreditsPage() {
 export function TermsPage() {
   return <InformationPage title="Terms of Use">
     <h2>Using this resource</h2>
-    <p>This is a free Christian Scripture study resource. No account, purchase, or contribution is required. The material is for study and education. Answers, editorial notes, and optional AI explanations can be incomplete or contain mistakes; check the cited passage, edition, and surrounding context before relying on them.</p>
+    <p>This is a free Christian Scripture study resource. No account, purchase, or contribution is required. The material is for study and education. Answers, editorial notes, and AI explanations can be incomplete or contain mistakes; check the cited passage, edition, and surrounding context before relying on them.</p>
     <h2>Using the material elsewhere</h2>
     <p>Each Bible edition, dataset, and linked work retains its own terms. See <Link to="/credits">Credits</Link> and <Link to="/sources">Sources and editions</Link> before reusing material. These terms do not restrict rights you already have in public-domain or separately licensed content.</p>
     <h2>Links and availability</h2>
@@ -57,8 +57,8 @@ export function PrivacyPage() {
   return <InformationPage title="Privacy Policy">
     <h2>Questions and saved conversations</h2>
     <p>There is no site account. The site processes typed questions in your browser using its Scripture collection, not a hosted AI or conversation database. Conversations and reading preferences are stored in this browser. We do not provide cross-device sync. Do not put sensitive information in shareable links; link parameters can appear in browser history and web requests.</p>
-    <h2>Optional browser AI</h2>
-    <p>When you press Enter on the landing page, a compatible browser starts retrieving and loading the Qwen model files (about 500 MB on the first load) and runs the model on your device. If you open Ask directly, you can start Local AI there instead. <a href="https://huggingface.co/privacy">Hugging Face</a> and its delivery service receive ordinary download request information, such as your IP address, but do not receive the text of your questions, conversation history, or generated answers. Scripture search works without enabling AI. No separate installer is required.</p>
+    <h2>Browser AI</h2>
+    <p>When you press Enter on the landing page, a compatible browser starts retrieving and loading the Qwen model files (about 500 MB on the first load) and runs the model on your device. Opening Ask directly also starts Qwen on compatible browsers. <a href="https://huggingface.co/privacy">Hugging Face</a> and its delivery service receive ordinary download request information, such as your IP address, but do not receive the text of your questions, conversation history, or generated answers. Scripture search still works if Qwen is unavailable. No separate installer is required.</p>
     <p>Model files are stored separately from your chats. By default the app does not save model weights in its own persistent browser cache. If you choose to remember the model, the browser can reuse cached model files on later visits. Normal browser HTTP caching is controlled separately by your browser. Use your browser’s site-data tools if you want to remove locally stored data.</p>
     <h2>Deleting and exporting data</h2>
     <p>Use Clear chat history under <Link to="/ask">Ask a Question</Link> to remove conversations, or clear this site’s browser data to remove local history and preferences. Word and session backup downloads are created on your device. Clearing site data does not delete a file you already downloaded.</p>
