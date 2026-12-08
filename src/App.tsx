@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useState } from 'react'
-import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { reviewedAnswers } from './data/answers'
 import { lexiconEntries, type LexiconLanguage } from './data/lexicon'
 import { scriptureSources, getSourceById, type ScriptureSource } from './data/sources'
@@ -12,6 +12,7 @@ import ReaderPage from './pages/ReaderPage'
 import strongDictionariesUrl from './data/strong-dictionaries.json?url'
 import { searchStudyLexicon, studyData, type StudyLexiconEntry } from './lib/study'
 import LandingArtwork from './pages/LandingArtwork'
+import LandingEntry from './pages/LandingEntry'
 
 function StudyWorkspace({ children }: { children: ReactNode }) {
   const section = useLocation().pathname.split('/')[1]
@@ -29,12 +30,11 @@ function PageHeading({ eyebrow, title, description }: { eyebrow: string; title: 
 }
 
 function LandingPage() {
-  const navigate = useNavigate()
   return <main className="landing-screen" aria-labelledby="landing-title">
     <div className="landing-scene">
       <LandingArtwork />
       <h1 id="landing-title" className="sr-only">Is Jesus God?</h1>
-      <button className="landing-enter" type="button" onClick={() => navigate('/welcome')}>Enter <span aria-hidden="true">↗</span></button>
+      <LandingEntry />
     </div>
   </main>
 }

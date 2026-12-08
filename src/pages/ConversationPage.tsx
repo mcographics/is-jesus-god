@@ -5,7 +5,7 @@ import ResearchPanel, { PassageQuote } from './ResearchPanel'
 import TranslationSearch from './TranslationSearch'
 import LocalQwenControls from './LocalQwenControls'
 import { makeLocalPrompt, readReplyText, type LocalReply } from '../lib/localQwen'
-import { useLocalQwen } from '../lib/useLocalQwen'
+import { useSharedQwen } from '../lib/localQwenContext'
 
 import { activeThreadId, clearThreads, makeBackup, mergeBackup, newThreadId, readBackup, readThreads, setActiveThread, storageKey, writeThreads, type Thread } from '../lib/conversations'
 import { downloadFile, makeWordTranscript } from '../lib/conversationExports'
@@ -19,9 +19,10 @@ export default function ConversationPage() {
   const [copyStatus, setCopyStatus] = useState('')
   const [historyStatus, setHistoryStatus] = useState('')
   const [exporting, setExporting] = useState(false)
-  const ai = useLocalQwen()
+  const ai = useSharedQwen()
   const [pendingTurn, setPendingTurn] = useState<{ threadId: string; index: number }>()
   const { stop: stopLocalAI } = ai
+  useEffect(() => () => { stopLocalAI() }, [stopLocalAI])
   const [aiNote, setAiNote] = useState('')
   const aiTarget = useRef<{ threadId: string; index: number } | undefined>(undefined)
   const transcript = useRef<HTMLDivElement>(null)
