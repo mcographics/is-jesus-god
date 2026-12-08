@@ -36,11 +36,6 @@ export default function LandingEntry() {
     if (opening.current) return
     opening.current = true
     setOpened(true)
-    if (phase === 'disabled' || phase === 'unsupported' || phase === 'error') {
-      let remember = false
-      try { remember = localStorage.getItem('ijg-remember-qwen-model') === 'yes' } catch { /* Use transient loading. */ }
-      ai.enable(remember)
-    }
   }
 
   return <>
@@ -48,7 +43,7 @@ export default function LandingEntry() {
     <dialog ref={dialog} className="landing-entry-panel" aria-labelledby="landing-entry-title"
       onCancel={event => { event.preventDefault(); navigate('/welcome') }}>
       <h2 id="landing-entry-title">Site loading</h2>
-      <progress aria-label="Site loading progress" max={100} value={ai.state.phase === 'loading' ? ai.state.percent : undefined} />
+      <progress aria-label="Site loading progress" max={100} value={ai.state.phase === 'loading' ? ai.state.percent : phase === 'ready' ? 100 : undefined} />
     </dialog>
   </>
 }

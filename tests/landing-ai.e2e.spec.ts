@@ -16,7 +16,7 @@ test('direct Ask still works without a model download', async ({ page }) => {
   expect(await page.evaluate(() => (window as unknown as { countQwen: number }).countQwen)).toBe(0)
 })
 
-test('Enter shows only the loading bar and starts one model across navigation', async ({ page }) => {
+test('preloads one model before Enter and shares it across navigation', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.addInitScript(() => {
     const RealWorker = window.Worker
@@ -29,7 +29,7 @@ test('Enter shows only the loading bar and starts one model across navigation', 
         if (message.kind !== 'enable') return
         local.starts++
         local.remembered = message.remember
-        queueMicrotask(() => this.onmessage?.(new MessageEvent('message', { data: { kind: 'progress', percent: 23, text: 'Loading the Qwen model…' } })))
+        queueMicrotask(() => this.onmessage?.(new MessageEvent('message', { data: { kind: 'progress', percent: 23, text: 'Loading the Liquid model…' } })))
         local.ready = () => this.onmessage?.(new MessageEvent('message', { data: { kind: 'ready' } }))
       }
       terminate() {}
@@ -39,7 +39,8 @@ test('Enter shows only the loading bar and starts one model across navigation', 
     } })
   })
   await page.goto('/')
-  expect(await page.evaluate(() => (window as unknown as { local: { starts: number } }).local.starts)).toBe(0)
+  await expect.poll(() => page.evaluate(() => (window as unknown as { local: { starts: number } }).local.starts)).toBe(1)
+  await expect(page.getByRole('dialog', { name: 'Site loading' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Enter', exact: true }).click()
   const loading = page.getByRole('dialog', { name: 'Site loading' })
   await expect(loading.getByRole('progressbar')).toHaveAttribute('value', '23')

@@ -25,12 +25,6 @@ export default function ConversationPage() {
   const [pendingTurn, setPendingTurn] = useState<{ threadId: string; index: number }>()
   const { stop: stopLocalAI, enable: enableLocalAI } = ai
   const [queued, setQueued] = useState<{ id: string; index: number }>()
-  useEffect(() => {
-    let remember = false
-    try { remember = localStorage.getItem('ijg-remember-qwen-model') === 'yes' } catch { /* Use transient loading. */ }
-    const startup = window.setTimeout(() => enableLocalAI(remember), 0)
-    return () => window.clearTimeout(startup)
-  }, [enableLocalAI])
   useEffect(() => () => { stopLocalAI() }, [stopLocalAI])
   const [aiNote, setAiNote] = useState('')
   const aiTarget = useRef<{ threadId: string; index: number; controller: AbortController } | undefined>(undefined)
