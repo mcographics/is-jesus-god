@@ -1,5 +1,7 @@
 # Bible Reader translation integration audit
 
+The [1560 Geneva rebuild](geneva-1560-rebuild.md) identifies the exact scan, documents why the supplied JSON cannot be imported, and records the new transcription checkpoint. Geneva is not a registered Reader edition.
+
 ## Inventory and disposition
 
 The recursive scan found **15 files**: 12 DOCX, two JSON, and one PDF. These represent **14 underlying translations or interlinear editions**, counting JPS and Weymouth separately and Geneva’s two files once. The link index is not an edition.
