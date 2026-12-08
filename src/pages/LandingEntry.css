@@ -12,3 +12,6 @@
 .landing-entry-panel::backdrop { background: #000; }
 .landing-entry-panel h2 { margin: 0 0 9px; font-size: 17px; line-height: 1.4; }
 .landing-entry-panel progress { width: 100%; height: 7px; accent-color: #d2655a; }
+
+.landing-entry-panel p { margin: 0 0 14px; font-size: 14px; line-height: 1.45; }
+.landing-entry-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }

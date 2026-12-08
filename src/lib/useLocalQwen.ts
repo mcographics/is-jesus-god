@@ -15,8 +15,10 @@ export function useLocalQwen() {
   const pending = useRef<Pending | undefined>(undefined)
   const counter = useRef(0)
   const watchdog = useRef<number | undefined>(undefined)
+  const startupWatchdog = useRef<number | undefined>(undefined)
   useEffect(() => () => {
     window.clearTimeout(watchdog.current)
+    window.clearTimeout(startupWatchdog.current)
     worker.current?.terminate()
     worker.current = undefined
     pending.current?.resolve(undefined)
@@ -25,6 +27,7 @@ export function useLocalQwen() {
 
   const dispose = useCallback(() => {
     window.clearTimeout(watchdog.current)
+    window.clearTimeout(startupWatchdog.current)
     worker.current?.terminate()
     worker.current = undefined
     pending.current?.resolve(undefined)
@@ -54,10 +57,25 @@ export function useLocalQwen() {
     try {
       const active = new Worker(new URL('./localQwen.worker.ts', import.meta.url), { type: 'module' })
       worker.current = active
+      const resetStartupDeadline = () => {
+        window.clearTimeout(startupWatchdog.current)
+        startupWatchdog.current = window.setTimeout(() => {
+          if (worker.current !== active) return
+          dispose()
+          setState({ phase: 'error' })
+          setNotice('The model stopped making progress. Try again or continue to Bible search.')
+        }, 120_000)
+      }
+      resetStartupDeadline()
       active.onmessage = ({ data }: MessageEvent<LocalWorkerMessage>) => {
         if (worker.current !== active) return
-        if (data.kind === 'progress') setState({ phase: 'loading', text: data.text, percent: data.percent })
-        else if (data.kind === 'ready') setState({ phase: 'ready' })
+        if (data.kind === 'progress') {
+          resetStartupDeadline()
+          setState({ phase: 'loading', text: data.text, percent: data.percent })
+        } else if (data.kind === 'ready') {
+          window.clearTimeout(startupWatchdog.current)
+          setState({ phase: 'ready' })
+        }
         else if (data.kind === 'initialization-error') {
           dispose()
           setState({ phase: data.unsupported ? 'unsupported' : 'error' })

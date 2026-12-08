@@ -25,6 +25,16 @@ export default function ConversationPage() {
   const [pendingTurn, setPendingTurn] = useState<{ threadId: string; index: number }>()
   const { stop: stopLocalAI, enable: enableLocalAI } = ai
   const [queued, setQueued] = useState<{ id: string; index: number }>()
+  const startDirectVisit = useEffectEvent(() => {
+    if (ai.state.phase !== 'disabled') return
+    let remember = false
+    try { remember = localStorage.getItem('ijg-remember-qwen-model') === 'yes' } catch { /* Use transient loading. */ }
+    enableLocalAI(remember)
+  })
+  useEffect(() => {
+    const startup = window.setTimeout(() => startDirectVisit(), 0)
+    return () => window.clearTimeout(startup)
+  }, [])
   useEffect(() => () => { stopLocalAI() }, [stopLocalAI])
   const [aiNote, setAiNote] = useState('')
   const aiTarget = useRef<{ threadId: string; index: number; controller: AbortController } | undefined>(undefined)
@@ -209,7 +219,7 @@ export default function ConversationPage() {
     setCopyStatus('')
     setParams({ conversation: id })
     setAiNote('')
-    if (ai.state.phase === 'disabled' || ai.state.phase === 'error') enableLocalAI(false)
+    if (ai.state.phase === 'disabled') enableLocalAI(false)
     setQueued({ id, index: questions.length })
     requestAnimationFrame(() => document.querySelector('.chat-composer')?.scrollIntoView({ block: 'end' }))
   }
@@ -280,6 +290,8 @@ export default function ConversationPage() {
               {i ? ' · ' : ''}<Link className="citation-button" to={study.href}>{study.title}</Link>
             </span>)}</p>}
           </section>}
+          {queued?.id === selectedId && queued?.index === index && !ai.notice && (ai.state.phase === 'error' || ai.state.phase === 'unsupported') &&
+            <p role="status">The on-device model is unavailable. The Scripture results are still available.</p>}
           {queued?.id === selectedId && queued?.index === index && ai.state.phase === 'loading' &&
             <p role="status">Preparing the on-device explanation…</p>}
           {pendingTurn?.threadId === selectedId && pendingTurn?.index === index && ai.state.phase === 'ready' &&
