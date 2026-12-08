@@ -6,6 +6,8 @@ import TranslationSearch from './TranslationSearch'
 import LocalQwenControls from './LocalQwenControls'
 import { makeLocalPrompt, readReplyText, type LocalReply } from '../lib/localQwen'
 import { useSharedQwen } from '../lib/localQwenContext'
+import { isStudyLink } from '../lib/studyGrounding'
+import { requestStudyEvidence } from '../lib/studyGroundingClient'
 
 import { activeThreadId, clearThreads, makeBackup, mergeBackup, newThreadId, readBackup, readThreads, setActiveThread, storageKey, writeThreads, type Thread } from '../lib/conversations'
 import { downloadFile, makeWordTranscript } from '../lib/conversationExports'
@@ -24,7 +26,7 @@ export default function ConversationPage() {
   const { stop: stopLocalAI } = ai
   useEffect(() => () => { stopLocalAI() }, [stopLocalAI])
   const [aiNote, setAiNote] = useState('')
-  const aiTarget = useRef<{ threadId: string; index: number } | undefined>(undefined)
+  const aiTarget = useRef<{ threadId: string; index: number; controller: AbortController } | undefined>(undefined)
   const transcript = useRef<HTMLDivElement>(null)
   const [panel, setPanel] = useState<{ citation: Citation; group?: string }>()
   const query = params.get('q')?.trim()
@@ -37,14 +39,17 @@ export default function ConversationPage() {
   useEffect(() => { current.current = { selectedId, threads } }, [selectedId, threads])
   useEffect(() => {
     if (aiTarget.current && aiTarget.current.threadId !== selectedId) {
+      aiTarget.current.controller.abort()
       aiTarget.current = undefined
       stopLocalAI()
     }
   }, [selectedId, stopLocalAI])
 
+  useEffect(() => () => { aiTarget.current?.controller.abort(); aiTarget.current = undefined }, [])
+
   async function startExplanation(id: string, localQuestions: string[], turn: number, replies?: Record<string, LocalReply>) {
     if (ai.state.phase !== 'ready' || aiTarget.current) return
-    const target = { threadId: id, index: turn }
+    const target = { threadId: id, index: turn, controller: new AbortController() }
     aiTarget.current = target
     setPendingTurn(target)
     setAiNote('')
@@ -57,15 +62,33 @@ export default function ConversationPage() {
       const previous = turn > 0 && !requested.some(section => section.heading === 'Evidence limits')
         ? synthesize(source, localQuestions[turn - 1], localQuestions[turn - 2]).flatMap(section => section.citations)
         : []
-      const prompt = makeLocalPrompt(source, localQuestions, turn, citations, previous, replies)
-      if (!prompt) { setAiNote('Qwen did not run because search did not find supporting Scripture for that question.'); return }
+      const baseline = makeLocalPrompt(source, localQuestions, turn, citations, previous, replies)
+      const eligible = !requested.some(section => section.heading === 'Evidence limits')
+      const retrieved = eligible
+        ? await requestStudyEvidence({
+          query: localQuestions[turn], hasPassages: !!baseline, earlierReferences: previous, earlierSources: replies?.[turn - 1]?.sources,
+        }, target.controller.signal)
+        : { evidence: [], exactScope: true }
+      if (aiTarget.current !== target || target.controller.signal.aborted) return
+      const prompt = retrieved.exactScope && !retrieved.evidence.length ? undefined
+        : makeLocalPrompt(source, localQuestions, turn, retrieved.exactScope ? [] : citations,
+          retrieved.exactScope ? [] : previous, replies, retrieved.evidence)
+      if (!prompt) {
+        setAiNote('incomplete' in retrieved && retrieved.incomplete
+          ? 'Qwen did not run because the requested study sources could not load on this device. Try Bible search instead.'
+          : 'Qwen did not run because search did not find supporting Scripture or study sources for that question.')
+        return
+      }
       const text = await ai.generate(prompt)
       if (!text || aiTarget.current !== target || current.current.selectedId !== id) return
       const live = current.current.threads
       const latest = live.find(item => item.id === id)
       if (!latest || latest.questions[turn] !== localQuestions[turn]) return
       persist(live.map(item => item.id === id ? {
-        ...item, aiReplies: { ...item.aiReplies, [turn]: { text, citations: prompt.passages.map(passage => passage.citation) } },
+        ...item, aiReplies: { ...item.aiReplies, [turn]: {
+          text, citations: prompt.passages.map(passage => passage.citation),
+          ...(prompt.study?.length ? { sources: prompt.study.map(study => study.source) } : {}),
+        } },
       } : item), id)
     } catch {
       if (aiTarget.current === target) setAiNote('Could not load verified passages for Local AI. Scripture search is still available.')
@@ -188,9 +211,11 @@ export default function ConversationPage() {
   async function copy(index: number) {
     if (!bible) return
     const text = answers[index].map(section => [section.heading, section.text, ...section.citations.map(citation => `${labelFor(citation)} (${bible.edition}): ${quoteFor(bible, citation)}`)].filter(Boolean).join('\n')).join('\n\n')
-    const draft = thread?.aiReplies?.[index]?.text
-    const explanation = draft && readReplyText(draft)
-    try { await navigator.clipboard.writeText(text + (explanation ? '\n\nLocal AI explanation (Qwen):\n' + explanation : '')); setCopyStatus('Response copied.') }
+    const reply = thread?.aiReplies?.[index]
+    const explanation = reply?.text && readReplyText(reply.text)
+    const sourceNames = reply?.sources?.filter(isStudyLink).map(study => study.title).join('; ')
+    const aiText = explanation ? '\n\nLocal AI explanation (Qwen):\n' + explanation + (sourceNames ? '\nStudy sources: ' + sourceNames : '') : ''
+    try { await navigator.clipboard.writeText(text + aiText); setCopyStatus('Response copied.') }
     catch { setCopyStatus('Copy failed. You can select and copy the response text.') }
   }
 
@@ -240,13 +265,18 @@ export default function ConversationPage() {
           {explanation && reply && bible && <section className="local-ai-response" aria-label="Local AI explanation">
             <h2>Local AI explanation · Qwen</h2>
             <p>{explanation}</p>
-            <p>Verified passages used: {reply.citations.filter(citation => quoteFor(bible, citation)).map((citation, i) => <span key={labelFor(citation)}>
+            {!!reply.citations.length && <p>Verified passages used: {reply.citations.filter(citation => quoteFor(bible, citation)).map((citation, i) => <span key={labelFor(citation)}>
               {i ? ' · ' : ''}<button type="button" className="citation-button" data-export-href={'/reader?' + new URLSearchParams({
                 book: citation.book, chapter: String(citation.chapter), verse: citation.verse, translation: bible.translationId,
               })} onClick={() => setPanel({ citation })}>{labelFor(citation)}</button>
-            </span>)}</p>
+            </span>)}</p>}
+            {!!reply.sources?.length && <p>Study sources used: {reply.sources.filter(isStudyLink).map((study, i) => <span key={study.href}>
+              {i ? ' · ' : ''}<Link className="citation-button" to={study.href}>{study.title}</Link>
+            </span>)}</p>}
           </section>}
           {!explanation && index === questions.length - 1 && ai.state.phase === 'ready' && <button type="button" className="citation-button" onClick={() => explain(index)}>Explain with local AI</button>}
+          {pendingTurn?.threadId === selectedId && pendingTurn?.index === index && ai.state.phase === 'ready' &&
+            <p role="status">Finding on-device study sources… <button type="button" className="citation-button" onClick={() => aiTarget.current?.controller.abort()}>Cancel source search</button></p>}
           {pendingTurn?.threadId === selectedId && pendingTurn?.index === index && (ai.state.phase === 'writing' || ai.state.phase === 'stopping') &&
             <><p role="status">{ai.state.phase === 'writing' && ai.state.tokens
               ? 'Qwen is writing on this device…' : 'Working on the on-device explanation…'} <button type="button" className="citation-button" onClick={ai.stop} disabled={ai.state.phase === 'stopping'}>Stop</button></p>{ai.state.phase === 'writing' && ai.state.draft &&

@@ -1,4 +1,5 @@
 import type { LocalReply } from './localQwen'
+import { isStudyLink } from './studyGrounding'
 
 export type Thread = { id: string; questions: string[]; aiReplies?: Record<string, LocalReply> }
 export const storageKey = 'scripture-conversations-v1'
@@ -13,7 +14,8 @@ function isThread(value: unknown): value is Thread {
     && (aiReplies === undefined || (aiReplies && typeof aiReplies === 'object' && !Array.isArray(aiReplies) &&
       Object.entries(aiReplies).every(([key, reply]) => /^(0|[1-9]\d*)$/.test(key) && Number(key) < questions.length &&
         !!reply && typeof reply.text === 'string' && reply.text.length <= 1200 && Array.isArray(reply.citations) && reply.citations.length <= 5 &&
-        reply.citations.every(ref => ref && typeof ref.book === 'string' && Number.isInteger(ref.chapter) && typeof ref.verse === 'string'))))
+        reply.citations.every(ref => ref && typeof ref.book === 'string' && Number.isInteger(ref.chapter) && typeof ref.verse === 'string') &&
+        (reply.sources === undefined || (Array.isArray(reply.sources) && reply.sources.length <= 5 && reply.sources.every(isStudyLink))))))
 }
 
 export function readThreads(): Thread[] {
