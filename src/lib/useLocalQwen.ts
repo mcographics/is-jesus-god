@@ -79,6 +79,15 @@ export function useLocalQwen() {
         else if (data.kind === 'initialization-error') {
           dispose()
           setState({ phase: data.unsupported ? 'unsupported' : 'error' })
+          if (!data.unsupported) {
+            const reason = {
+              graphics: 'The browser could not start WebGPU.',
+              runtime: 'The on-device runtime could not start.',
+              download: 'The model files could not finish loading.',
+              session: 'The model files loaded, but the browser could not start Liquid.',
+            } as const
+            if (data.stage) setNotice(reason[data.stage] + ' Bible search still works.')
+          }
         } else if (data.kind === 'generation-progress' && pending.current?.id === data.id && !pending.current.cancelled) {
           resetDeadline(data.id, 35_000)
           setState({ phase: 'writing', tokens: data.tokens, draft: typeof data.draft === 'string' ? readReplyText(data.draft) : undefined })
@@ -94,10 +103,12 @@ export function useLocalQwen() {
           else if (!text) setNotice('The on-device model did not produce a readable explanation. The verified Scripture results are still available.')
         }
       }
-      active.onerror = () => {
+      active.onerror = (event) => {
         if (worker.current !== active) return
+        console.warn('[Local AI] Model worker failed', event.message)
         dispose()
         setState({ phase: 'error' })
+        setNotice('The on-device worker stopped. Bible search still works.')
       }
       active.postMessage({ kind: 'enable', remember } satisfies LocalRequest)
     } catch { dispose(); setState({ phase: 'error' }) }

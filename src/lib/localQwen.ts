@@ -14,11 +14,12 @@ export type LocalRequest =
   | { kind: 'enable'; remember: boolean }
   | { kind: 'generate'; id: number; prompt: LocalPrompt }
   | { kind: 'stop'; id: number }
+export type ModelStartupStage = 'graphics' | 'runtime' | 'download' | 'session'
 export type LocalWorkerMessage =
   | { kind: 'progress'; text: string; percent?: number }
   | { kind: 'ready' }
   | { kind: 'generation-progress'; id: number; tokens: number; draft?: string }
-  | { kind: 'initialization-error'; unsupported?: boolean }
+  | { kind: 'initialization-error'; unsupported?: boolean; stage?: ModelStartupStage }
   | { kind: 'result'; id: number; text?: string; stopped?: boolean; error?: boolean }
 
 export type LocalReply = { text: string; citations: Citation[]; sources?: StudyLink[]; model?: typeof modelLabel }

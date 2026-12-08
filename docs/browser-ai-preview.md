@@ -9,3 +9,5 @@
 A local Liquid LFM2.5-1.2B model can make mistakes and is not a replacement for Bible citations or the Reader. The public GitHub Pages site is not changed by a local run.
 
 Quality check: supply John 1:1 and ask for the difference between “with God” and “was God.” Ask whether “with God” means the Word was created. Check the cited text and distinguish its wording from interpretation.
+
+If loading fails, note the exact line in the loading panel. The browser console also logs a startup-stage diagnostic under `[Local AI]`, without question text.

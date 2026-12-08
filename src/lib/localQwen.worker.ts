@@ -1,4 +1,4 @@
-import { modelCacheName, modelName, modelRevision, studyMessages, usableLocalProse, type LocalRequest, type LocalWorkerMessage } from './localQwen'
+import { modelCacheName, modelName, modelRevision, studyMessages, usableLocalProse, type LocalRequest, type LocalWorkerMessage, type ModelStartupStage } from './localQwen'
 import type { InterruptableStoppingCriteria, PretrainedModelOptions, TextGenerationPipeline, TextStreamer } from '@huggingface/transformers'
 import wasmURL from '../../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.wasm?url'
 import wasmModuleURL from '../../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.mjs?url'
@@ -13,6 +13,7 @@ const send = (message: LocalWorkerMessage) => self.postMessage(message)
 async function enable(remember: boolean) {
   if (model || initializing) return
   initializing = true
+  let stage: ModelStartupStage = 'graphics'
   try {
     const gpu = (self.navigator as unknown as {
       gpu?: { requestAdapter(): Promise<{ features: ReadonlySet<string> } | null> }
@@ -22,6 +23,7 @@ async function enable(remember: boolean) {
       send({ kind: 'initialization-error', unsupported: true })
       return
     }
+    stage = 'runtime'
     send({ kind: 'progress', text: 'Preparing the local runtime…' })
     const { env, pipeline, InterruptableStoppingCriteria, TextStreamer } = await import('@huggingface/transformers')
     env.allowLocalModels = false
@@ -51,22 +53,30 @@ async function enable(remember: boolean) {
     const makeGenerator = pipeline as unknown as (
       task: 'text-generation', modelId: string, options: PretrainedModelOptions,
     ) => Promise<TextGenerationPipeline>
+    stage = 'download'
     model = await makeGenerator('text-generation', modelName, {
       revision: modelRevision,
       device: 'webgpu',
       dtype: 'q4',
+      // Bind the pinned external tensor file explicitly. The implicit loader in
+      // Transformers.js 3.8.1 can leave the initialization promise pending on a failed fetch.
+      use_external_data_format: false,
+      session_options: { externalData: [{ path: 'model_q4.onnx_data', data: 'onnx/model_q4.onnx_data' }] },
       // Track the large external weights, not just the small ONNX graph.
       progress_callback: item => {
         if (item.status === 'progress' && item.file.endsWith('.onnx_data') && item.total > 0) {
           send({ kind: 'progress', text: 'Loading the Liquid model…', percent: Math.max(0, Math.min(100, Math.round(item.progress))) })
         } else if (item.status === 'done' && item.file.endsWith('.onnx_data')) {
+          stage = 'session'
           send({ kind: 'progress', text: 'Model data loaded. Preparing the graphics device…' })
         }
       },
     })
     send({ kind: 'ready' })
-  } catch {
-    send({ kind: 'initialization-error' })
+  } catch (error) {
+    // DevTools only; startup does not receive any visitor question or history.
+    console.warn('[Local AI] Liquid startup failed at ' + stage, error)
+    send({ kind: 'initialization-error', stage })
   } finally { initializing = false }
 }
 

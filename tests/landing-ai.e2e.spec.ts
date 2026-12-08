@@ -100,3 +100,27 @@ test('an idle download reports the timeout and permits retry', async ({ page }) 
   await fallback.getByRole('button', { name: 'Try again' }).click()
   await expect(page).toHaveURL('/welcome')
 })
+
+test('model startup failures identify whether the files loaded', async ({ page }) => {
+  await page.addInitScript(() => {
+    const RealWorker = window.Worker
+    Object.defineProperty(navigator, 'gpu', { configurable: true, value: {} })
+    class ModelWorker {
+      onmessage: ((event: MessageEvent) => void) | undefined
+      postMessage() {
+        queueMicrotask(() => this.onmessage?.(new MessageEvent('message', {
+          data: { kind: 'initialization-error', stage: 'session' },
+        })))
+      }
+      terminate() {}
+    }
+    Object.defineProperty(window, 'Worker', { value: function (url: URL, options: WorkerOptions) {
+      return String(url).includes('localQwen.worker') ? new ModelWorker() : new RealWorker(url, options)
+    } })
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Enter', exact: true }).click()
+  const fallback = page.getByRole('dialog', { name: 'Local AI unavailable' })
+  await expect(fallback).toContainText('The model files loaded, but the browser could not start Liquid')
+  await expect(fallback.getByRole('button', { name: 'Continue without AI' })).toBeVisible()
+})
