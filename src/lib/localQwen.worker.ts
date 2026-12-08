@@ -1,10 +1,11 @@
-import { modelCacheName, modelName, modelRevision, qwenMessages, readReplyText, type LocalRequest, type LocalWorkerMessage } from './localQwen'
-import type { InterruptableStoppingCriteria, PretrainedModelOptions, TextGenerationPipeline } from '@huggingface/transformers'
+import { modelCacheName, modelName, modelRevision, qwenMessages, usableLocalProse, type LocalRequest, type LocalWorkerMessage } from './localQwen'
+import type { InterruptableStoppingCriteria, PretrainedModelOptions, TextGenerationPipeline, TextStreamer } from '@huggingface/transformers'
 import wasmURL from '../../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.wasm?url'
 import wasmModuleURL from '../../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.mjs?url'
 
 let model: TextGenerationPipeline | undefined
 let criteria: typeof InterruptableStoppingCriteria | undefined
+let streamerType: typeof TextStreamer | undefined
 let active: { id: number; stop: InterruptableStoppingCriteria; cancelled: boolean } | undefined
 let initializing = false
 const send = (message: LocalWorkerMessage) => self.postMessage(message)
@@ -22,7 +23,7 @@ async function enable(remember: boolean) {
       return
     }
     send({ kind: 'progress', text: 'Preparing the local runtime…' })
-    const { env, pipeline, InterruptableStoppingCriteria } = await import('@huggingface/transformers')
+    const { env, pipeline, InterruptableStoppingCriteria, TextStreamer } = await import('@huggingface/transformers')
     env.allowLocalModels = false
     env.allowRemoteModels = true
     env.remoteHost = 'https://huggingface.co/'
@@ -46,6 +47,7 @@ async function enable(remember: boolean) {
       }
     }
     criteria = InterruptableStoppingCriteria
+    streamerType = TextStreamer
     const makeGenerator = pipeline as unknown as (
       task: 'text-generation', modelId: string, options: PretrainedModelOptions,
     ) => Promise<TextGenerationPipeline>
@@ -74,13 +76,32 @@ self.addEventListener('message', async (event: MessageEvent<LocalRequest>) => {
     if (active?.id === message.id) { active.cancelled = true; active.stop.interrupt() }
     return
   }
-  if (!model || !criteria || active) { send({ kind: 'result', id: message.id, error: true }); return }
+  if (!model || !criteria || !streamerType || active) { send({ kind: 'result', id: message.id, error: true }); return }
   const job = { id: message.id, stop: new criteria(), cancelled: false }
   active = job
   try {
-    // The pipeline's public config type omits this documented Model.generate option.
+    let tokens = 0
+    let streamed = ''
+    let draft: string | undefined
+    const streamer = new streamerType(model.tokenizer, {
+      skip_prompt: true,
+      token_callback_function: ids => {
+        tokens += ids.length
+        if (!job.cancelled && (tokens === 1 || tokens % 8 === 0)) send({ kind: 'generation-progress', id: job.id, tokens, draft })
+      },
+      callback_function: text => {
+        streamed += text
+        const next = usableLocalProse(streamed, true)
+        if (!job.cancelled && next && next !== draft) {
+          draft = next
+          send({ kind: 'generation-progress', id: job.id, tokens, draft })
+        }
+      },
+    })
+    // The pipeline's public config type omits these documented Model.generate options.
     const generation = {
-      max_new_tokens: 140,
+      max_new_tokens: 100,
+      streamer,
       do_sample: false,
       return_full_text: false,
       stopping_criteria: job.stop,
@@ -90,7 +111,7 @@ self.addEventListener('message', async (event: MessageEvent<LocalRequest>) => {
     const completion = first?.generated_text
     const tail = Array.isArray(completion) ? completion.at(-1) : undefined
     const output = typeof completion === 'string' ? completion : tail?.role === 'assistant' ? tail.content : undefined
-    send({ kind: 'result', id: job.id, stopped: job.cancelled, text: !job.cancelled && typeof output === 'string' ? readReplyText(output) : undefined })
+    send({ kind: 'result', id: job.id, stopped: job.cancelled, text: !job.cancelled && typeof output === 'string' ? usableLocalProse(output) : undefined })
   } catch {
     send({ kind: 'result', id: job.id, stopped: job.cancelled, error: !job.cancelled })
   } finally { active = undefined }

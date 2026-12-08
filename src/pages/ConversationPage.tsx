@@ -247,7 +247,9 @@ export default function ConversationPage() {
           </section>}
           {!explanation && index === questions.length - 1 && ai.state.phase === 'ready' && <button type="button" className="citation-button" onClick={() => explain(index)}>Explain with local AI</button>}
           {pendingTurn?.threadId === selectedId && pendingTurn?.index === index && (ai.state.phase === 'writing' || ai.state.phase === 'stopping') &&
-            <p role="status">Working on the on-device explanation… <button type="button" className="citation-button" onClick={ai.stop} disabled={ai.state.phase === 'stopping'}>Stop</button></p>}
+            <><p role="status">{ai.state.phase === 'writing' && ai.state.tokens
+              ? 'Qwen is writing on this device…' : 'Working on the on-device explanation…'} <button type="button" className="citation-button" onClick={ai.stop} disabled={ai.state.phase === 'stopping'}>Stop</button></p>{ai.state.phase === 'writing' && ai.state.draft &&
+              <aside className="local-ai-response" aria-label="Draft local AI explanation"><strong>Draft AI explanation · Qwen</strong><p>{ai.state.draft}</p></aside>}</>}
         </section>})}
         <p role="status">{copyStatus}</p>
       </div>}

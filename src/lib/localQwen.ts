@@ -15,6 +15,7 @@ export type LocalRequest =
 export type LocalWorkerMessage =
   | { kind: 'progress'; text: string; percent?: number }
   | { kind: 'ready' }
+  | { kind: 'generation-progress'; id: number; tokens: number; draft?: string }
   | { kind: 'initialization-error'; unsupported?: boolean }
   | { kind: 'result'; id: number; text?: string; stopped?: boolean; error?: boolean }
 
@@ -33,6 +34,19 @@ export function readReplyText(value: string) {
       /\d\s*:\s*\d|https?:|www\.|\[[^\]]+\]\(/i.test(text) ||
       /[<>"“”`]|(?:^|\s)[‘'][^\n‘’']{2,}[’'](?=\s|[.,;!?]|$)/.test(text)) return undefined
   return text
+}
+
+// In a streamed draft, only show completed sentences that pass the same filter
+// as saved explanations. Discard blocked sentences rather than hiding all prose.
+export function usableLocalProse(value: string, draft = false) {
+  const clean = value.trim()
+  if (!draft) {
+    const direct = readReplyText(clean)
+    if (direct) return direct
+  }
+  const complete = clean.split(/(?<=[.!?])\s+/u).filter(sentence => /[.!?]$/u.test(sentence))
+  const safe = complete.map(sentence => readReplyText(sentence)).filter(Boolean).join(' ')
+  return readReplyText(safe)
 }
 
 export function makeLocalPrompt(

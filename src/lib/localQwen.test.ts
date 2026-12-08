@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { makeLocalPrompt, qwenMessages, readReplyText } from './localQwen'
+import { makeLocalPrompt, qwenMessages, readReplyText, usableLocalProse } from './localQwen'
 import { readBackup, makeBackup, mergeBackup } from './conversations'
 import type { BibleDataset } from './research'
 
@@ -34,6 +34,13 @@ describe('on-device Qwen grounding', () => {
     expect(readReplyText('Here is “an invented passage”.')).toBeUndefined()
     expect(readReplyText('<script>Bad</script>')).toBeUndefined()
     expect(readReplyText("It does not mean you've proved every interpretation.")).toBe("It does not mean you've proved every interpretation.")
+  })
+
+  it('keeps valid prose when a later claim is blocked, and never shows unfinished draft sentences', () => {
+    expect(usableLocalProse('The Word was present in the beginning. See John 99:99.')).toBe('The Word was present in the beginning.')
+    expect(usableLocalProse('Visit https://example.invalid.')).toBeUndefined()
+    expect(usableLocalProse('The Word was present. The next idea', true)).toBe('The Word was present.')
+    expect(usableLocalProse('John 99:99', true)).toBeUndefined()
   })
 
   it('preserves saved AI replies in backups while still reading old backups without them', () => {

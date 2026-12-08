@@ -20,6 +20,8 @@ async function mockDevice(page: Page, hold = false) {
           request++
           const text = request === 1 ? 'The passage presents the Word as present in the beginning.' : 'This passage supplies related context.'
           setTimeout(() => dispatch({ kind: 'result', id: message.id, text }), 50)
+        } else if (message.kind === 'generate' && holdReplies) {
+          setTimeout(() => dispatch({ kind: 'generation-progress', id: message.id, tokens: 12, draft: 'The Word was present in the beginning.' }), 40)
         } else if (message.kind === 'stop') setTimeout(() => dispatch({ kind: 'result', id: message.id, stopped: true }), 20)
       }
       terminate() { state.terminated++ }
@@ -50,7 +52,7 @@ test('opt-in loads a local worker once and a follow-up receives the actual saved
   await mockDevice(page)
   await page.goto('/ask?new=1')
   await ask(page, 'John 1:1')
-  await expect(page.getByRole('button', { name: 'John 1:1', exact: true })).toBeVisible()
+  await expect(page.getByRole('figure').getByRole('button', { name: 'John 1:1', exact: true })).toBeVisible()
   expect((await instructions(page)).workers).toBe(0)
   await openAI(page)
   await expect(control(page).getByRole('checkbox', { name: 'Remember model on this browser' })).not.toBeChecked()
@@ -82,7 +84,7 @@ test('stopping discards generation while a new thread has none of the old thread
   await expect(control(page)).toContainText('Qwen is ready')
   expect((await instructions(page)).messages[0]).toEqual({ kind: 'enable', remember: true })
   await ask(page, 'Genesis 1:1')
-  await expect(page.getByRole('button', { name: 'Genesis 1:1', exact: true })).toBeVisible()
+  await expect(page.getByRole('figure').getByRole('button', { name: 'Genesis 1:1', exact: true })).toBeVisible()
   await control(page).getByRole('button', { name: 'Stop explanation' }).click()
   await expect(control(page)).toContainText('Explanation stopped')
   await expect(page.getByRole('region', { name: 'Local AI explanation' })).toHaveCount(0)
@@ -101,5 +103,21 @@ test('unsupported secure-context path leaves Scripture results available', async
   await openAI(page)
   await control(page).getByRole('button', { name: 'Enable local AI' }).click()
   await expect(control(page).getByRole('alert')).toContainText('Bible search still works')
-  await expect(page.getByRole('button', { name: 'John 1:1', exact: true })).toBeVisible()
+  await expect(page.getByRole('figure').getByRole('button', { name: 'John 1:1', exact: true })).toBeVisible()
+})
+
+test('shows completed draft prose, then recovers when the worker stalls', async ({ page }) => {
+  await page.clock.install()
+  await mockDevice(page, true)
+  await page.goto('/ask?new=1')
+  await openAI(page)
+  await control(page).getByRole('button', { name: 'Enable local AI' }).click()
+  await expect(control(page)).toContainText('Qwen is ready')
+  await ask(page, 'John 1:1')
+  await expect(page.getByRole('complementary', { name: 'Draft local AI explanation' })).toContainText('The Word was present')
+  await page.clock.fastForward(37_000)
+  await expect(control(page)).toContainText('Local AI stopped after no response')
+  await expect(page.getByRole('complementary', { name: 'Draft local AI explanation' })).toHaveCount(0)
+  await expect(page.getByRole('figure').getByRole('button', { name: 'John 1:1', exact: true })).toBeVisible()
+  expect((await instructions(page)).terminated).toBe(1)
 })
