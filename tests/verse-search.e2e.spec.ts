@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+
+const readerEditions: unknown[] = JSON.parse(readFileSync(new URL('../src/data/reader-editions.json', import.meta.url), 'utf8'))
 
 test('names, exact phrases, and invalid references have distinct Scripture results', async ({ page }) => {
   await page.goto('/ask')
@@ -25,7 +28,7 @@ test('search all imported translations, then open and reload an exact edition ci
   await page.goto('/ask?q=Who%20is%20Yahweh%3F')
   await page.getByText('Search Bible translations', { exact: true }).click()
   await page.getByRole('button', { name: 'Find verses', exact: true }).click()
-  await expect(page.getByText('Searched 14 of 14 editions.', { exact: true })).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByText(`Searched ${readerEditions.length} of ${readerEditions.length} editions.`, { exact: true })).toBeVisible({ timeout: 30_000 })
   await expect(page.getByText(/Could not load:/)).toHaveCount(0)
   await expect(page.getByRole('region', { name: 'KJV matching verses', exact: true })).toContainText('LORD God')
   const asv = page.getByRole('region', { name: 'ASV matching verses', exact: true })

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { labelFor, loadBible, passageHref, quoteFor, readerEditions, type Citation } from '../lib/research'
 import type { TranslationGroup, TranslationUpdate } from '../lib/translationSearch.worker'
+import StudySearch from './StudySearch'
 
 type CompareResult = { id: string; label: string; text?: string; failed?: boolean }
 
@@ -70,7 +71,7 @@ export default function TranslationSearch({ query, citations, answerEdition }: {
 
   return <details className="translation-search">
     <summary>Search Bible translations</summary>
-    <p>Compare passages behind the latest question. The site downloads the selected Bible text and searches it in your browser.</p>
+    <p>Compare passages behind the latest question. Search results, comparison, and study sources run in this browser.</p>
     <div className="translation-controls">
       <label>Search scope <select value={edition} onChange={event => { setEdition(event.target.value); setReport(undefined); setError(false) }} disabled={report?.running}>
         <option value="all">All {readerEditions.length} editions</option>
@@ -123,5 +124,6 @@ export default function TranslationSearch({ query, citations, answerEdition }: {
         </figure>)}
       </section>)}</div>
     </>}
+    <StudySearch query={query} />
   </details>
 }

@@ -7,7 +7,7 @@ test('verified Hebrew and Greek groups open from both reading lines', async ({ p
   const hebrewRegion = page.locator('[data-verse="4"]')
   const englishVerse = hebrewRegion.locator('.reader-english-verse')
   await expect(englishVerse).toHaveText('Hear, Israel: The LORD is our God. The LORD is one.')
-  await page.getByRole('button', { name: 'Show interlinear' }).click()
+  await page.getByRole('button', { name: 'Context Mode' }).click()
   await expect(hebrewRegion.locator('.interlinear-token-line')).toHaveAttribute('dir', 'rtl')
   expect(await hebrewRegion.locator('.reader-unaligned-span').allTextContents()).toContain(' is ')
 
@@ -32,7 +32,7 @@ test('verified Hebrew and Greek groups open from both reading lines', async ({ p
 
   await page.goto('/reader?translation=webp&ref=john-1-1')
   const greekRegion = page.locator('[data-verse="1"]')
-  await page.getByRole('button', { name: 'Show interlinear' }).click()
+  await page.getByRole('button', { name: 'Context Mode' }).click()
   await expect(greekRegion.locator('.interlinear-token-line')).toHaveAttribute('dir', 'ltr')
   const phrase = greekRegion.getByRole('button', { name: 'Open word study for In the beginning' })
   await phrase.click()
@@ -59,7 +59,7 @@ test('verified Hebrew and Greek groups open from both reading lines', async ({ p
 test('mobile chapter reading stays readable and opens the word study as a pop-up', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/reader?translation=webp&ref=deuteronomy-6-4')
-  await page.getByRole('button', { name: 'Show interlinear' }).click()
+  await page.getByRole('button', { name: 'Context Mode' }).click()
   const hebrewRegion = page.locator('[data-verse="4"]')
   const englishVerse = hebrewRegion.locator('.reader-english-verse')
   await expect(englishVerse).toBeVisible()

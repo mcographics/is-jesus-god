@@ -1,0 +1,4 @@
+.study-source-query { flex: 1 1 220px; }
+.study-source-query input { min-width: 0; padding: 8px; background: var(--surface-raised); color: var(--text); border: 1px solid var(--line); border-radius: 7px; }
+.study-source-search .translation-matches h3 { font-size: 15px; }
+.study-source-search .translation-matches figcaption { overflow-wrap: anywhere; }

@@ -1,8 +1,8 @@
 import { useEffect, useId, useState, type ComponentProps } from 'react'
 import { createPortal } from 'react-dom'
-import { getDictionaryEntry, type StudyToken } from '../lib/study'
+import { getDictionaryEntry, type StudyLexiconEntry, type StudyToken } from '../lib/study'
 
-export default function StudyWord({ tokens, children, onClick, ...props }: ComponentProps<'button'> & { tokens: StudyToken[] }) {
+export default function StudyWord({ tokens, matches = [], children, onClick, ...props }: ComponentProps<'button'> & { tokens: StudyToken[]; matches?: StudyLexiconEntry[] }) {
   const id = useId()
   const [anchor, setAnchor] = useState<DOMRect>()
 
@@ -38,12 +38,14 @@ export default function StudyWord({ tokens, children, onClick, ...props }: Compo
     }}>
       {tokens.map(token => {
         const dictionary = getDictionaryEntry(token)
-        const definition = dictionary?.definition?.trim()
+        const candidate = matches.length === 1 ? matches[0] : undefined
+        const definition = (dictionary?.definition ?? candidate?.definition)?.trim()
         const summary = definition && definition.length > 100 ? definition.slice(0, 98).replace(/\s+\S*$/, '') + '…' : definition
         return <div key={token.id}>
-          <strong><bdi>{token.form}</bdi></strong> {token.transliteration || dictionary?.transliteration}
-          <span> · {token.strongNumber ?? 'Strong’s number unresolved'}</span>
+          <strong><bdi>{token.form}</bdi></strong> {token.transliteration || dictionary?.transliteration || candidate?.transliteration}
+          <span> · {token.strongNumber ?? (candidate ? candidate.strongNumber + ' · dictionary match only' : matches.length > 1 ? 'Multiple dictionary matches' : 'No verified Strong’s tag')}</span>
           <p>{summary || 'No verified dictionary definition for this form.'}</p>
+          {Object.entries(token.morphology).length > 0 && <p>{Object.values(token.morphology).slice(0, 5).map(value => value.replaceAll('_', ' ')).join(' · ')}</p>}
         </div>
       })}
     </div>, document.body)}

@@ -1,10 +1,11 @@
-import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { findPassageReferences, loadBible, readerEdition, readerEditions, type BibleDataset, type BibleBook, type Citation } from '../lib/research'
 import ResearchPanel from './ResearchPanel'
 import StudyWord from './StudyWord'
+import { contextDictionaryMatches, getOriginalContext, loadContextDictionary, loadReaderContext, nativeStudyPassage, originalEdition } from '../lib/readerContext'
 import { loadGreekOccurrences } from '../lib/occurrences'
-import { getSourceById, scriptureSources, type ScriptureSource } from '../data/sources'
+import { scriptureSources, type ScriptureSource } from '../data/sources'
 import {
   getDictionaryEntry,
   getStudyPassage,
@@ -12,10 +13,11 @@ import {
   getStudyToken,
   type AlignmentGroup,
   type StudyPassage,
+  type StudyLexiconEntry,
   type StudyToken,
 } from '../lib/study'
 
-type ActiveStudy = { sourceId: string; tokenId: string; groupId?: string; anchor: { x: number; above: boolean; y: number } } | null
+type ActiveStudy = { passage: StudyPassage; source?: ScriptureSource; tokenId: string; groupId?: string; anchor: { x: number; above: boolean; y: number } } | null
 
 function speakerClass(kind: string | undefined) {
   return kind && ['jesus', 'divine', 'angel'].includes(kind) ? `speaker-${kind}` : ''
@@ -147,9 +149,10 @@ function GreekOccurrences({ strongNumber }: { strongNumber: string }) {
   </section>
 }
 
-function WordStudyPanel({ passage, source, sourceReturn, active, onClose, onSelectToken }: {
+function WordStudyPanel({ passage, source, sourceReturn, active, dictionaryIndex, onClose, onSelectToken }: {
   passage: StudyPassage
-  source: NonNullable<ReturnType<typeof getSourceById>>
+  source?: ScriptureSource
+  dictionaryIndex?: Map<string, StudyLexiconEntry[]>
   sourceReturn: string
   active: NonNullable<ActiveStudy>
   onClose: () => void
@@ -160,6 +163,8 @@ function WordStudyPanel({ passage, source, sourceReturn, active, onClose, onSele
   const token = getStudyToken(passage, active.tokenId)
   const group = active.groupId ? passage.alignmentGroups?.find((item) => item.id === active.groupId) : undefined
   const dictionary = getDictionaryEntry(token)
+  const matches = token && !token.sourceNodeId ? contextDictionaryMatches(passage, token.form, dictionaryIndex) : []
+  const lang = passage.language === 'Greek' ? 'grc' : passage.language === 'Hebrew' ? 'he' : undefined
   const originalSource = getStudySource(passage.sourceRecordId)
 
   useEffect(() => {
@@ -212,7 +217,7 @@ function WordStudyPanel({ passage, source, sourceReturn, active, onClose, onSele
       {group ? <section className="study-alignment-group" aria-label="Verified alignment group">
         <p className="eyebrow">REVIEWED ALIGNMENT GROUP</p>
         <p className="study-aligned-english">{group.english.map((span) => span.text).join(' · ')}</p>
-        <div className={`study-token-choices ${passage.direction === 'rtl' ? 'study-token-choices-rtl' : ''}`} dir={passage.direction} lang={passage.language === 'Hebrew' ? 'he' : 'el'}>
+        <div className={`study-token-choices ${passage.direction === 'rtl' ? 'study-token-choices-rtl' : ''}`} dir={passage.direction} lang={lang}>
           {group.tokenIds.map((groupTokenId) => {
             const item = getStudyToken(passage, groupTokenId)
             if (!item) return null
@@ -224,9 +229,9 @@ function WordStudyPanel({ passage, source, sourceReturn, active, onClose, onSele
 
       <section className="study-token-summary">
         <p className="eyebrow">EXACT SOURCE FORM</p>
-        <p className={`study-exact-form ${passage.direction === 'rtl' ? 'study-exact-form-rtl' : ''}`} lang={passage.language === 'Hebrew' ? 'he' : 'el'} dir={passage.direction}>{token.form}</p>
+        <p className={`study-exact-form ${passage.direction === 'rtl' ? 'study-exact-form-rtl' : ''}`} lang={lang} dir={passage.direction}>{token.form}</p>
         <dl className="study-facts">
-          <div><dt>Lemma</dt><dd lang={passage.language === 'Hebrew' ? 'he' : 'el'} dir={passage.direction}>{token.lemma || 'Not supplied'}</dd></div>
+          <div><dt>Lemma</dt><dd lang={lang} dir={passage.direction}>{token.lemma || 'Not supplied'}</dd></div>
           <div><dt>Transliteration</dt><dd>{token.transliteration || dictionary?.transliteration || 'Not supplied'}</dd></div>
           <div><dt>Language</dt><dd>{passage.language}</dd></div>
           <div><dt>Strong’s number</dt><dd>{token.strongNumber ?? (token.strongCandidates?.length ? `Unresolved; candidates ${token.strongCandidates.join(', ')}` : 'Not supplied')}</dd></div>
@@ -238,6 +243,7 @@ function WordStudyPanel({ passage, source, sourceReturn, active, onClose, onSele
       <section className="study-detail-section">
         <h3>Dictionary definition</h3>
         {dictionary?.definition ? <p className="study-definition">{dictionary.definition}</p> : <p className="study-muted">No unambiguous dictionary entry is attached to this word form in the loaded subset.</p>}
+        {matches.length > 0 && <><p className="study-muted">Same-spelling dictionary {matches.length === 1 ? 'candidate' : 'candidates'}, not verified tags or a translation of this verse.</p><ul>{matches.slice(0, 4).map(entry => <li key={entry.id}><Link to={'/lexicon?q=' + encodeURIComponent(entry.strongNumber)}>{entry.strongNumber}</Link>{entry.definition ? ' · ' + entry.definition : ''}</li>)}</ul></>}
         {dictionary?.derivation && <p className="study-derivation"><strong>Derivation / note:</strong> {dictionary.derivation}</p>}
         {token.strongCandidates && token.strongCandidates.length > 0 && <p className="study-caution">The supplied dictionary has multiple entries matching this BHSA lemma. No Strong number or definition has been selected for this verse token.</p>}
         {lexiconTarget && <Link className="text-link" to={lexiconTarget}>Open this Strong entry in Lexicon <span aria-hidden="true">↗</span></Link>}
@@ -253,7 +259,7 @@ function WordStudyPanel({ passage, source, sourceReturn, active, onClose, onSele
         <h3>Reviewed occurrences</h3>
         {dictionary?.pilotVerseReferences?.length ? <p>{dictionary.pilotVerseReferences.join(', ')}</p> : <p>No other verified occurrences are available for this form.</p>}
       </section>}
-      {group && <section className="study-detail-section">
+      {group && source && <section className="study-detail-section">
         <h3>In this passage</h3>
         <p>{source.text}</p>
         <p>{group.reviewNote}</p>
@@ -262,11 +268,11 @@ function WordStudyPanel({ passage, source, sourceReturn, active, onClose, onSele
       <section className="study-detail-section study-source-details">
         <h3>Data source</h3>
         <p>{originalSource.work} · {originalSource.edition}</p>
-        <p>Text-Fabric node {token.sourceNodeId}; source record {originalSource.id}.</p>
+        <p>{token.sourceNodeId ? 'Text-Fabric node ' + token.sourceNodeId + '; ' : ''}Source record {originalSource.id}.</p>
         <a href={originalSource.provenance} target="_blank" rel="noreferrer">Open source provenance ↗</a>
         {dictionary && <a href={getStudySource(dictionary.sourceRecordId)?.provenance} target="_blank" rel="noreferrer">Open dictionary provenance ↗</a>}
-        <p className="study-muted">The dictionary definition is a lexical aid. This pilot contains no separately reviewed contextual meaning claim for this token.</p>
-        <Link className="text-link" to={`/sources/${source.id}?from=${encodeURIComponent(sourceReturn)}`}>Open the English source record <span aria-hidden="true">↗</span></Link>
+        <p className="study-muted">The dictionary definition is a lexical aid. No independently reviewed contextual meaning is asserted for this token.</p>
+        {source && <Link className="text-link" to={`/sources/${source.id}?from=${encodeURIComponent(sourceReturn)}`}>Open the English source record <span aria-hidden="true">↗</span></Link>}
       </section>
     </aside>
   </>
@@ -284,7 +290,11 @@ export default function ReaderPage() {
     try { return localStorage.getItem('scripture-highlight-words') !== 'off' }
     catch { return true }
   })
-  const [interlinear, setInterlinear] = useState(() => searchParams.get('interlinear') === '1')
+  const interlinear = searchParams.get('interlinear') === '1'
+  const [native, setNative] = useState<{ edition: 'bhsa' | 'n1904'; data: Awaited<ReturnType<typeof loadReaderContext>> }>()
+  const [nativeError, setNativeError] = useState<'bhsa' | 'n1904'>()
+  const [retryNative, setRetryNative] = useState(0)
+  const [dictionaryIndex, setDictionaryIndex] = useState<Map<string, StudyLexiconEntry[]>>()
   const [activeStudy, setActiveStudy] = useState<ActiveStudy>(null)
   const triggerRef = useRef<HTMLButtonElement | null>(null)
   const readingScrollRef = useRef(0)
@@ -327,8 +337,25 @@ export default function ReaderPage() {
     return matches
   }, [bible, query])
   const activeGroupId = activeStudy?.groupId
-  const activeStudyPassage = activeStudy ? getStudyPassage(activeStudy.sourceId) : undefined
-  const activeStudySource = activeStudy ? getSourceById(activeStudy.sourceId) : undefined
+  const nativeEdition = book ? originalEdition(book.id) : undefined
+  useEffect(() => {
+    if (!interlinear || !nativeEdition) return
+    let current = true
+    loadReaderContext(nativeEdition).then(data => {
+      if (current) { setNative({ edition: nativeEdition, data }); setNativeError(undefined) }
+    }).catch(() => { if (current) setNativeError(nativeEdition) })
+    loadContextDictionary().then(data => { if (current) setDictionaryIndex(data) }).catch(() => { /* Original text stays available. */ })
+    return () => { current = false }
+  }, [interlinear, nativeEdition, retryNative])
+  const originalContext = useMemo(() => interlinear && native && native.edition === nativeEdition && book && chapter
+    ? getOriginalContext(native.data, book, chapter, native.edition) : undefined, [interlinear, native, nativeEdition, book, chapter])
+  const nativePassages = useMemo(() => {
+    if (!originalContext || !nativeEdition || !book || !chapter) return {}
+    return Object.fromEntries(chapter.verses.flatMap(verse => {
+      const row = originalContext.verses[verse.number]
+      return row ? [[verse.number, nativeStudyPassage(nativeEdition, book.name, chapter.number, verse.number, row)]] : []
+    }))
+  }, [originalContext, nativeEdition, book, chapter])
   const targetVerse = matchingChapter && (searchParams.has('verse') || Boolean(referenceSource)) ? requestedVerse : ''
   const returnParam = searchParams.get('from')
   const returnTo = returnParam?.startsWith('/') && !returnParam.startsWith('//') ? returnParam : '/ask'
@@ -368,12 +395,12 @@ export default function ReaderPage() {
     } else if (results[0]) updateLocation(results[0].book, results[0].chapter, results[0].verse)
   }
 
-  function openStudy(sourceId: string, group: AlignmentGroup | undefined, tokenId: string, target: HTMLButtonElement) {
+  function openStudy(passage: StudyPassage, source: ScriptureSource | undefined, group: AlignmentGroup | undefined, tokenId: string, target: HTMLButtonElement) {
     readingScrollRef.current = window.scrollY
     triggerRef.current = target
     const rect = target.getBoundingClientRect()
     const above = rect.top > window.innerHeight / 2
-    setActiveStudy({ sourceId, tokenId, groupId: group?.id, anchor: {
+    setActiveStudy({ passage, source, tokenId, groupId: group?.id, anchor: {
       x: Math.round(rect.left), above,
       y: Math.round(above ? window.innerHeight - rect.top + 8 : rect.bottom + 8),
     } })
@@ -406,7 +433,7 @@ export default function ReaderPage() {
   const canGoPrevious = currentBookIndex > 0 || book.chapters.indexOf(chapter) > 0
   const canGoNext = currentBookIndex < bible.books.length - 1 || book.chapters.indexOf(chapter) < book.chapters.length - 1
   const chapterTitle = `${book.name} ${chapter.number}`
-  const chapterHasInterlinear = edition === 'webp' && scriptureSources.some((item) => item.book === book.name && item.chapter === chapter.number && Boolean(getStudyPassage(item.id)))
+
 
   return <div className={`content-page reader-page${activeStudy ? ' reader-page-study-open' : ''}`}>
     <div className="reader-page-topline"><Link className="back-link" to={returnTo}>{returnTo.includes('/ask?') ? '← Back to answer' : '← Back to Ask'}</Link></div>
@@ -462,7 +489,23 @@ export default function ReaderPage() {
         <div><p className="eyebrow"> {bible.edition}</p><h2 id="reader-reference">{chapterTitle}</h2></div>
         <a className="reader-source-link" href={bible.sourcePage} target="_blank" rel="noreferrer">Edition details ↗</a>
       </div>
-      {chapterHasInterlinear && <div className="reader-mode-row reader-chapter-mode-row"><div><p className="eyebrow">INTERLINEAR MODE</p><p>{interlinear ? 'Verified original-language lines are shown beneath aligned verses.' : 'English reading is the default; the small pilot can be revealed below.'}</p></div><button className={`reader-toggle${interlinear ? ' active' : ''}`} type="button" aria-pressed={interlinear} onClick={() => setInterlinear((value) => !value)}>{interlinear ? 'Hide interlinear' : 'Show interlinear'}<span aria-hidden="true">{interlinear ? '−' : '+'}</span></button></div>}
+      <div className="reader-mode-row reader-chapter-mode-row">
+        <div><p className="eyebrow">ORIGINAL-LANGUAGE STUDY</p><p>Show Hebrew or Greek beneath the English. Hover, focus, or tap an original word for its available study data.</p></div>
+        <button className={`reader-toggle${interlinear ? ' active' : ''}`} type="button" aria-pressed={interlinear} onClick={() => {
+          const params = new URLSearchParams(searchParams)
+          if (interlinear) params.delete('interlinear')
+          else params.set('interlinear', '1')
+          setActiveStudy(null)
+          setSearchParams(params, { replace: true, preventScrollReset: true })
+        }}>Context Mode<span aria-hidden="true">{interlinear ? '−' : '+'}</span></button>
+      </div>
+      {interlinear && <div className="reader-context-status">
+        {!nativeEdition ? <p>This original-language edition does not cover this book.</p> :
+          nativeError === nativeEdition ? <p role="alert">Original-language data could not load. <button type="button" onClick={() => { setNativeError(undefined); setRetryNative(value => value + 1) }}>Retry</button></p> :
+          native?.edition !== nativeEdition ? <p role="status">Loading original-language text…</p> :
+          !originalContext ? <p>No parallel is shown where the source chapter or its numbering cannot be matched. <Link to={`/sources/originals?edition=${nativeEdition}`}>Browse the original edition</Link>.</p> :
+          <p>Parallel lines share verse references, not word-by-word links. Individual English words are linked only where reviewed.</p>}
+      </div>}
       <div className="reader-chapter-verses">
         {chapter.verses.map((verse) => {
           const verseIsTarget = verse.number === targetVerse
@@ -470,7 +513,7 @@ export default function ReaderPage() {
           const verseStudy = verseRecord ? getStudyPassage(verseRecord.id) : undefined
           const exactStudy = edition === 'webp' && verseStudy && verseRecord?.text === verse.text ? verseStudy : undefined
           const openThisVerseStudy = (group: AlignmentGroup, tokenId: string, target: HTMLButtonElement) => {
-            if (verseRecord && exactStudy) openStudy(verseRecord.id, group, tokenId, target)
+            if (verseRecord && exactStudy) openStudy(exactStudy, verseRecord, group, tokenId, target)
           }
           return <section
             className={`reader-chapter-verse${verseIsTarget ? ' target-verse' : ''}${verse.status === 'omitted' ? ' omitted-verse' : ''}`}
@@ -485,7 +528,13 @@ export default function ReaderPage() {
             {verse.headings?.length ? <p className="reader-edition-note">Edition heading: {verse.headings.join(" · ")}</p> : null}
             {verse.notes?.map((note, index) => <details className="reader-edition-note" key={`${verse.number}-note-${index}`}><summary>Edition note</summary><p>{note}</p></details>)}
             {exactStudy && !interlinear && <p className="reader-unaligned-note">Verified {exactStudy.language.toLowerCase()} word study available on request.</p>}
-            {exactStudy && interlinear && <InterlinearLine passage={exactStudy} activeGroupId={activeGroupId} onOpen={(group, tokenId, target) => { if (verseRecord) openStudy(verseRecord.id, group, tokenId, target) }} />}
+            {interlinear && verse.status !== 'omitted' && (exactStudy
+              ? <InterlinearLine passage={exactStudy} activeGroupId={activeGroupId} onOpen={(group, tokenId, target) => openStudy(exactStudy, verseRecord, group, tokenId, target)} />
+              : nativePassages[verse.number]
+                ? <InterlinearLine passage={nativePassages[verse.number]} dictionaryIndex={dictionaryIndex}
+                    sourceLink={`/sources/originals?${new URLSearchParams({ edition: nativeEdition!, book: originalContext!.bookKey, chapter: String(chapter.number), verse: verse.number })}`}
+                    onOpen={(group, tokenId, target) => openStudy(nativePassages[verse.number], undefined, group, tokenId, target)} />
+                : originalContext && <p className="reader-unaligned-note">No original-language text at this source verse number.</p>)}
             {verse.status !== 'omitted' && verseRecord && <div className="reader-verse-actions"><Link to={`/sources/${verseRecord.id}?from=${encodeURIComponent(readerReturn)}`}>Source record <span aria-hidden="true">↗</span></Link></div>}
           </section>
         })}
@@ -498,25 +547,38 @@ export default function ReaderPage() {
     </article>
 
     <div className="reader-method-note">
-      <p><strong>Reader source:</strong> {bible.edition}. {bible.license} Speaker labels and direct speech colour appear only when a curated source record identifies them. Word Study uses the verified Hebrew and Greek pilot; all other verses remain unlinked.</p>
+      <p><strong>Reader source:</strong> {bible.edition}. {bible.license} Speaker labels and direct speech colour appear only when a curated source record identifies them. Context Mode uses BHSA and Nestle 1904 source text. Reviewed English-word links are shown only where verified.</p>
       <Link to="/lexicon">Search the lexicon <span aria-hidden="true">↗</span></Link>
     </div>
-    {activeStudy && activeStudyPassage && activeStudySource && <WordStudyPanel passage={activeStudyPassage} source={activeStudySource} sourceReturn={readerReturn} active={activeStudy} onClose={closeStudy} onSelectToken={(tokenId) => setActiveStudy((current) => current ? { ...current, tokenId } : current)} />}
+    {activeStudy && <WordStudyPanel passage={activeStudy.passage} source={activeStudy.source} dictionaryIndex={dictionaryIndex} sourceReturn={readerReturn} active={activeStudy} onClose={closeStudy} onSelectToken={(tokenId) => setActiveStudy((current) => current ? { ...current, tokenId } : current)} />}
   </div>
 }
 
-function InterlinearLine({ passage, activeGroupId, onOpen }: { passage: StudyPassage; activeGroupId?: string; onOpen: (group: AlignmentGroup | undefined, tokenId: string, target: HTMLButtonElement) => void }) {
+function InterlinearLine({ passage, activeGroupId, onOpen, dictionaryIndex, sourceLink }: {
+  passage: StudyPassage
+  activeGroupId?: string
+  dictionaryIndex?: Map<string, StudyLexiconEntry[]>
+  sourceLink?: string
+  onOpen: (group: AlignmentGroup | undefined, tokenId: string, target: HTMLButtonElement) => void
+}) {
   const source = getStudySource(passage.sourceRecordId)
-  return <section className="interlinear-block reader-inline-interlinear" aria-label={`${passage.language} interlinear for ${passage.reference}`}>
-    <div className="interlinear-label-row"><div><p className="eyebrow">{passage.language.toUpperCase()} · {passage.edition}</p><h3>Verified interlinear</h3></div>{source && <a href={source.provenance} target="_blank" rel="noreferrer">Original source ↗</a>}</div>
-    <div className={`interlinear-token-line ${passage.direction === 'rtl' ? 'interlinear-token-line-rtl' : ''}`} dir={passage.direction} lang={passage.language === 'Hebrew' ? 'he' : 'el'}>
-      {passage.tokens.map((token) => {
-        const group = passage.alignmentGroups?.find((item) => item.tokenIds.includes(token.id))
+  const reviewed = Boolean(passage.alignmentGroups?.length)
+  const lang = passage.language === 'Greek' ? 'grc' : passage.language === 'Hebrew' ? 'he' : undefined
+  return <section className={`interlinear-block reader-inline-interlinear${reviewed ? '' : ' reader-context-line'}`} aria-label={`${passage.language} ${reviewed ? 'interlinear' : 'parallel text'} for ${passage.reference}`}>
+    <div className="interlinear-label-row"><div><p className="eyebrow">{passage.language.toUpperCase()} · {passage.edition}</p>{reviewed && <h3>Verified interlinear</h3>}</div>
+      {sourceLink ? <Link to={sourceLink}>Source verse ↗</Link> : source && <a href={source.provenance} target="_blank" rel="noreferrer">Original source ↗</a>}</div>
+    <div className={`interlinear-token-line ${passage.direction === 'rtl' ? 'interlinear-token-line-rtl' : ''}`} dir={passage.direction} lang={lang}>
+      {passage.tokens.map(token => {
+        const group = passage.alignmentGroups?.find(item => item.tokenIds.includes(token.id))
         const isSelected = Boolean(group && group.id === activeGroupId)
         const joined = Boolean(group && group.tokenIds.length > 1)
-        return <button className={`interlinear-token${isSelected ? ' selected' : ''}${joined ? ' linked-group-token' : ''}`} key={token.id} type="button" aria-label={`Open word study for ${token.form}${group ? ', linked to ' + group.english.map((span) => span.text).join(' ') : ', no verified English alignment'}`} aria-pressed={isSelected} onClick={(event) => onOpen(group, token.id, event.currentTarget)}>{token.form}</button>
+        if (!/\p{L}/u.test(token.form)) return <span key={token.id}>{token.form}</span>
+        return <Fragment key={token.id}><StudyWord tokens={[token]} matches={contextDictionaryMatches(passage, token.form, dictionaryIndex)}
+          className={`interlinear-token${isSelected ? ' selected' : ''}${joined ? ' linked-group-token' : ''}`} type="button"
+          aria-label={`Open word study for ${token.form}${group ? ', linked to ' + group.english.map(span => span.text).join(' ') : ', no verified English alignment'}`}
+          aria-pressed={group ? isSelected : undefined} onClick={event => onOpen(group, token.id, event.currentTarget)}>{token.form}</StudyWord>{' '}</Fragment>
       })}
     </div>
-    <p className="interlinear-note">The line preserves imported token order. Hebrew direction changes display, not token data. Tokens without reviewed English links remain unaligned.</p>
+    {reviewed && <p className="interlinear-note">Reviewed word groups link both reading lines. Other tokens retain their original order and data.</p>}
   </section>
 }

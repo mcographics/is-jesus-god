@@ -30,7 +30,7 @@ export type AlignmentGroup = {
 export type StudyPassage = {
   id: string
   reference: string
-  language: 'Hebrew' | 'Greek'
+  language: 'Hebrew' | 'Greek' | 'Hebrew / Aramaic'
   direction: 'rtl' | 'ltr'
   sourceRecordId: string
   edition: string

@@ -806,3 +806,14 @@ html:has(.reader-page) { scroll-behavior: auto; }
 .site-information h2 { font-size: 19px; color: #f5eee7; margin: 26px 0 6px; }
 .site-information p, .site-information li { color: #ccc3bf; margin: 0 0 12px; }
 .site-information a { color: #ffabad; text-decoration: underline; text-underline-offset: .18em; }
+
+.reader-context-status { color: #b9b0a5; padding: 0 13px; font-size: 12px; line-height: 1.5; }
+.reader-context-status a, .reader-context-status button { color: #e4a197; }
+.reader-context-status button { background: transparent; border: 1px solid currentColor; border-radius: 4px; cursor: pointer; }
+.reader-context-line { padding: 8px 10px 5px; margin: 2px 0 9px; }
+.reader-context-line .interlinear-token-line { margin-top: 3px; border: 0; background: transparent; padding: 0; gap: 1px 6px; }
+.reader-context-line .interlinear-token { padding: 1px 4px; font-size: 20px; }
+.reader-context-line .interlinear-token-line-rtl .interlinear-token { font-size: 23px; }
+@media (max-width: 600px) {
+  .reader-context-line .interlinear-token { min-height: 44px; }
+}
