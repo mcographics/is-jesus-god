@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
-async function mockDevice(page: Page, hold = false) {
-  await page.addInitScript(({ hold: holdReplies }) => {
+async function mockDevice(page: Page, hold = false, corrupted?: string) {
+  await page.addInitScript(({ hold: holdReplies, corrupted }) => {
     let request = 0
     const state = { messages: [] as Array<Record<string, unknown>>, workers: 0, terminated: 0 }
     Object.assign(window, { aiTest: state })
@@ -18,7 +18,7 @@ async function mockDevice(page: Page, hold = false) {
           setTimeout(() => dispatch({ kind: 'ready' }), 400)
         } else if (message.kind === 'generate' && !holdReplies) {
           request++
-          const text = request === 1 ? 'The passage presents the Word as present in the beginning.' : 'This passage supplies related context.'
+          const text = corrupted ?? (request === 1 ? 'The passage presents the Word as present in the beginning.' : 'This passage supplies related context.')
           setTimeout(() => dispatch({ kind: 'result', id: message.id, text }), 50)
         } else if (message.kind === 'generate' && holdReplies) {
           setTimeout(() => dispatch({ kind: 'generation-progress', id: message.id, tokens: 12, draft: 'The Word was present in the beginning.' }), 40)
@@ -34,7 +34,7 @@ async function mockDevice(page: Page, hold = false) {
         return new ModelWorker()
       },
     })
-  }, { hold })
+  }, { hold, corrupted })
 }
 
 function control(page: Page) { return page.locator('.local-qwen').filter({ has: page.locator('summary') }) }
@@ -120,4 +120,19 @@ test('shows completed draft prose, then recovers when the worker stalls', async 
   await expect(page.getByRole('complementary', { name: 'Draft local AI explanation' })).toHaveCount(0)
   await expect(page.getByRole('figure').getByRole('button', { name: 'John 1:1', exact: true })).toBeVisible()
   expect((await instructions(page)).terminated).toBe(1)
+})
+
+test('corrupt model output never appears over the verified Scripture results', async ({ page }) => {
+  await mockDevice(page, false, 'The Word was present. stray �ment. More fragments.')
+  await page.goto('/ask?new=1')
+  await openAI(page)
+  await control(page).getByRole('button', { name: 'Enable local AI' }).click()
+  await expect(control(page)).toContainText('Qwen is ready')
+  await ask(page, 'John 1:1')
+  await expect(control(page)).toContainText('Qwen did not produce a readable explanation')
+  await expect(page.getByRole('region', { name: 'Local AI explanation' })).toHaveCount(0)
+  await expect(page.getByRole('figure').getByRole('button', { name: 'John 1:1', exact: true })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('figure').getByRole('button', { name: 'John 1:1', exact: true })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Local AI explanation' })).toHaveCount(0)
 })

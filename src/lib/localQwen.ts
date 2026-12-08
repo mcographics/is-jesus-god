@@ -27,11 +27,21 @@ function plain(value: string, cap: number) {
   return value.slice(0, cap).replace(/<\|[^|]{0,60}\|>/g, '').trim()
 }
 
+// A replacement glyph or unexpected control character is not usable prose.
+// Do not reject other writing systems: Greek, Hebrew and Aramaic are valid here.
+export function hasBrokenModelText(value: string) {
+  return [...value].some(char => {
+    const cp = char.codePointAt(0)!
+    return cp === 0xfffd || (cp < 32 && cp !== 9 && cp !== 10 && cp !== 13)
+      || (cp >= 127 && cp <= 159) || (cp >= 0xd800 && cp <= 0xdfff)
+  })
+}
+
 export function readReplyText(value: string) {
   const text = value.replace(/\r\n/g, '\n').trim()
   // The model cannot add links, numbered references, quoted Scripture, or rich markup.
   // The unchanged Scripture search supplies all visible citations and quotations.
-  if (!text || text.length > 1200 || !/[\p{L}\p{N}]/u.test(text) ||
+  if (!text || hasBrokenModelText(value) || text.length > 1200 || !/[\p{L}\p{N}]/u.test(text) ||
       /\d\s*:\s*\d|https?:|www\.|\[[^\]]+\]\(/i.test(text) ||
       /[<>"“”`]|(?:^|\s)[‘'][^\n‘’']{2,}[’'](?=\s|[.,;!?]|$)/.test(text)) return undefined
   return text
@@ -40,6 +50,7 @@ export function readReplyText(value: string) {
 // In a streamed draft, only show completed sentences that pass the same filter
 // as saved explanations. Discard blocked sentences rather than hiding all prose.
 export function usableLocalProse(value: string, draft = false) {
+  if (hasBrokenModelText(value)) return undefined
   const clean = value.trim()
   if (!draft) {
     const direct = readReplyText(clean)

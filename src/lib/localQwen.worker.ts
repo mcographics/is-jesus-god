@@ -92,7 +92,7 @@ self.addEventListener('message', async (event: MessageEvent<LocalRequest>) => {
       callback_function: text => {
         streamed += text
         const next = usableLocalProse(streamed, true)
-        if (!job.cancelled && next && next !== draft) {
+        if (!job.cancelled && next !== draft) {
           draft = next
           send({ kind: 'generation-progress', id: job.id, tokens, draft })
         }

@@ -43,6 +43,14 @@ describe('on-device Qwen grounding', () => {
     expect(usableLocalProse('John 99:99', true)).toBeUndefined()
   })
 
+  it('rejects a corrupted completion instead of salvaging fragments', () => {
+    const corrupted = 'The Word was present. bl! fr! mixed碎片 �ment. Left ov.'
+    expect(readReplyText(corrupted)).toBeUndefined()
+    expect(usableLocalProse(corrupted)).toBeUndefined()
+    expect(usableLocalProse(corrupted, true)).toBeUndefined()
+    expect(readReplyText('The Greek λόγος and Hebrew דָּבָר are both valid text.')).toBeDefined()
+  })
+
   it('preserves saved AI replies in backups while still reading old backups without them', () => {
     const old = { id: 'test', questions: ['Who?'] }
     const current = { ...old, aiReplies: { '0': { text: 'Plain prose.', citations: [book] } } }
